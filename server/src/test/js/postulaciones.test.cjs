@@ -21,6 +21,7 @@ const crearElemento = (datos = {}) => {
         emitir(tipo, evento = {}) { return escuchas.get(tipo)?.(evento); },
         setAttribute(nombre, valor) { this.atributos[nombre] = valor; },
         setCustomValidity(mensaje) { this.validacion = mensaje; },
+        focus() {},
         classList: { toggle() {} }
     };
 };
@@ -39,6 +40,8 @@ const preparar = (respuestas, opciones = {}) => {
         idUsuario: "7", idEmpresa: "9", rolEmpresa: "reclutador" } }),
         "panel-contenido": crearElemento(), "postulacion-estado": crearElemento({ hidden: true }),
         [opciones.empresa ? "formulario-estado-postulacion" : "formulario-postulacion"]: formulario };
+    if (opciones.archivo) elementos["archivo-curriculo"] = crearElemento({ files: [opciones.archivo] });
+    if (opciones.idCurriculo) elementos["curriculo-guardado"] = crearElemento({ value: opciones.idCurriculo });
     const eventos = [];
     const documento = { body: { dataset: { rutaBase: opciones.contexto || "/" } },
         getElementById: (id) => elementos[id] || null, addEventListener: (tipo, escucha) => eventos.push(escucha) };
@@ -58,6 +61,55 @@ const preparar = (respuestas, opciones = {}) => {
     return { carta, selector, boton, formulario, elementos, destinos, solicitudes,
         enviar: () => formulario.emitir("submit", { preventDefault() {} }) };
 };
+
+prueba("sube el PDF como cuerpo binario con CSRF y enlaza solo el identificador confirmado", async () => {
+    const archivo = { name: "curriculum.pdf", size: 2000 };
+    const entorno = preparar([respuesta(200, usuario), seguridad(), respuesta(201, { id: 41 }),
+        respuesta(201, { postulacion: { id: 15 } })], { archivo });
+    await entorno.enviar();
+    comprobar.equal(entorno.solicitudes[2].body, archivo);
+    comprobar.equal(entorno.solicitudes[2].headers["Content-Type"], "application/pdf");
+    comprobar.equal(entorno.solicitudes[2].headers["X-CSRF-Token"], "a".repeat(43));
+    comprobar.equal(JSON.parse(entorno.solicitudes[3].body).idCurriculo, 41);
+});
+
+prueba("un CV rechazado impide enviar la postulación y conserva la carta", async () => {
+    const entorno = preparar([respuesta(200, usuario), seguridad(), respuesta(422, { mensaje: "PDF inválido." })],
+        { archivo: { name: "cv.pdf", size: 3000 } });
+    await entorno.enviar();
+    comprobar.equal(entorno.solicitudes.length, 3);
+    comprobar.match(entorno.carta.value, /Quiero aportar/);
+    comprobar.equal(entorno.elementos["postulacion-estado"].textContent, "PDF inválido.");
+    comprobar.equal(entorno.boton.disabled, false);
+});
+
+prueba("reintenta una postulación fallida sin volver a subir el mismo PDF", async () => {
+    const entorno = preparar([respuesta(200, usuario), seguridad(), respuesta(201, { id: 41 }), respuesta(503, {}),
+        respuesta(200, usuario), seguridad(), respuesta(201, { postulacion: { id: 15 } })],
+        { archivo: { name: "cv.pdf", size: 3000 } });
+    await entorno.enviar();
+    await entorno.enviar();
+    comprobar.equal(entorno.solicitudes.filter((solicitud) => solicitud.url.endsWith("/api/curriculos")).length, 1);
+    comprobar.equal(JSON.parse(entorno.solicitudes[6].body).idCurriculo, 41);
+});
+
+prueba("permite reutilizar un CV anterior sin cargar bytes", async () => {
+    const entorno = preparar([respuesta(200, usuario), seguridad(), respuesta(201, { postulacion: { id: 15 } })],
+        { idCurriculo: "42" });
+    await entorno.enviar();
+    comprobar.equal(entorno.solicitudes.length, 3);
+    comprobar.equal(JSON.parse(entorno.solicitudes[2].body).idCurriculo, 42);
+});
+
+prueba("rechaza archivos vacíos, de otro formato y superiores a 2 MiB antes de contactar al servidor", async () => {
+    for (const archivo of [{ name: "cv.exe", size: 20 }, { name: "cv.pdf", size: 0 },
+        { name: "cv.pdf", size: 2 * 1024 * 1024 + 1 }]) {
+        const entorno = preparar([], { archivo });
+        await entorno.enviar();
+        comprobar.equal(entorno.solicitudes.length, 0);
+        comprobar.match(entorno.elementos["postulacion-estado"].textContent, /PDF/);
+    }
+});
 
 prueba("envía carta con párrafos, identidad comprobada, CSRF y prefijo de contexto", async () => {
     const entorno = preparar([respuesta(200, usuario), seguridad(), respuesta(201, { postulacion: { id: 15 } })],
