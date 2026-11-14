@@ -30,9 +30,10 @@ const encontrarCampoInvalido = (panel) => {
 };
 
 const mostrarPasoRegistro = (formulario, numeroPaso) => {
-    formulario.querySelectorAll("[data-step-panel]").forEach((panel) => {
-        panel.hidden = Number(panel.dataset.stepPanel) !== numeroPaso;
-    });
+    const paneles = [...formulario.querySelectorAll("[data-step-panel]")];
+    const panelActual = paneles.find((panel) => Number(panel.dataset.stepPanel) === numeroPaso);
+    if (!panelActual) return;
+    paneles.forEach((panel) => { panel.hidden = panel !== panelActual; });
     formulario.closest(".registration-shell")?.querySelectorAll("[data-step-indicator]")
         .forEach((indicador) => {
             const paso = Number(indicador.dataset.stepIndicator);
@@ -43,7 +44,15 @@ const mostrarPasoRegistro = (formulario, numeroPaso) => {
         });
     formulario.dataset.currentStep = String(numeroPaso);
     formulario.classList.remove("was-validated");
-    document.querySelector(".registration-heading")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return panelActual;
+};
+
+const enfocarPasoRegistro = (panel) => {
+    const titulo = panel?.querySelector("h2");
+    if (!titulo) return;
+    titulo.setAttribute("tabindex", "-1");
+    titulo.focus({ preventScroll: true });
+    titulo.scrollIntoView({ block: "start" });
 };
 
 const indicarCampoInvalido = (formulario, panel, campo) => {
@@ -69,7 +78,7 @@ const iniciarFormulariosPorPasos = () => {
                 const campo = encontrarCampoInvalido(panel);
                 if (campo) return indicarCampoInvalido(formulario, panel, campo);
                 mostrarEstadoAutenticacion(formulario, "");
-                mostrarPasoRegistro(formulario, Math.min(paso + 1, paneles.length));
+                enfocarPasoRegistro(mostrarPasoRegistro(formulario, Math.min(paso + 1, paneles.length)));
             });
         });
 
@@ -77,7 +86,7 @@ const iniciarFormulariosPorPasos = () => {
             boton.addEventListener("click", () => {
                 if (formulario.dataset.enviando === "true") return;
                 mostrarEstadoAutenticacion(formulario, "");
-                mostrarPasoRegistro(formulario, Math.max(Number(formulario.dataset.currentStep) - 1, 1));
+                enfocarPasoRegistro(mostrarPasoRegistro(formulario, Math.max(Number(formulario.dataset.currentStep) - 1, 1)));
             });
         });
 

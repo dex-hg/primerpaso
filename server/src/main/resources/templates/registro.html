@@ -17,11 +17,11 @@
 
     <div th:replace="~{fragments/header :: authHeader(@{/iniciar-sesion}, 'Ya tengo una cuenta', false)}"></div>
 
-    <main class="auth-main auth-main-centered" id="main-content">
+    <main class="auth-main" id="main-content" tabindex="-1">
         <section class="auth-shell role-selection" aria-labelledby="register-title">
             <div class="role-selection-heading">
                 <span class="role-selection-icon" aria-hidden="true"><i class="bi bi-person-workspace"></i></span>
-                <h1 id="register-title">PrimerPaso</h1>
+                <h1 id="register-title">Crea tu cuenta</h1>
                 <p th:if="${registroPostulantes or registroEmpresas}">Elige el tipo de cuenta que deseas crear.</p>
                 <p th:unless="${registroPostulantes or registroEmpresas}">
                     El registro está cerrado. Si ya tienes una cuenta, <a th:href="@{/iniciar-sesion}">inicia sesión</a>.
@@ -47,7 +47,7 @@
         </section>
     </main>
 
-    <div th:replace="~{fragments/footer :: authFooter(@{/}, 'Volver al landing')}"></div>
+    <div th:replace="~{fragments/footer :: authFooter(@{/}, 'Volver al inicio')}"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script th:src="@{/js/auth.js}"></script>

@@ -126,13 +126,6 @@
             }
         };
 
-        formulario.querySelectorAll("[data-acceso-pendiente]").forEach((elemento) => {
-            elemento.addEventListener("click", (evento) => {
-                evento.preventDefault();
-                if (!enProceso) mostrarEstado(estado, elemento.dataset.accesoPendiente, true);
-            });
-        });
-
         formulario.addEventListener("submit", async (evento) => {
             evento.preventDefault();
             if (enProceso) return;

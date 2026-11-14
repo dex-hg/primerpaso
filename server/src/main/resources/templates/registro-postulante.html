@@ -17,7 +17,7 @@
 
     <div th:replace="~{fragments/header :: authHeader(@{/registro}, 'Cambiar tipo de cuenta', true)}"></div>
 
-    <main class="auth-main" id="main-content">
+    <main class="auth-main" id="main-content" tabindex="-1">
         <section class="auth-shell registration-shell" aria-labelledby="applicant-register-title">
             <div class="registration-heading">
                 <span class="auth-heading-icon" aria-hidden="true"><i class="bi bi-person"></i></span>
@@ -25,20 +25,13 @@
             </div>
 
             <ol class="registration-progress" aria-label="Progreso del registro">
-                <li class="is-active" data-step-indicator="1" aria-current="step"><span>1</span><strong>Datos personales</strong></li>
-                <li data-step-indicator="2"><span>2</span><strong>Perfil académico</strong></li>
-                <li data-step-indicator="3"><span>3</span><strong>Intereses laborales</strong></li>
+                <li class="is-active" data-step-indicator="1" aria-current="step"><span>1</span><strong>Datos</strong></li>
+                <li data-step-indicator="2"><span>2</span><strong>Estudios</strong></li>
+                <li data-step-indicator="3"><span>3</span><strong>Intereses</strong></li>
             </ol>
 
             <form class="registration-form" id="applicant-register-form" data-multi-step data-tipo-registro="postulante" novalidate>
                 <section class="registration-step" data-step-panel="1" aria-labelledby="applicant-personal-title">
-                    <div class="social-access social-access-compact">
-                        <button class="social-access-button" type="button" disabled title="Disponible en una siguiente etapa"><i class="bi bi-google" aria-hidden="true"></i> Registrarse con Google</button>
-                        <button class="social-access-button" type="button" disabled title="Disponible en una siguiente etapa"><i class="bi bi-linkedin" aria-hidden="true"></i> Registrarse con LinkedIn</button>
-                    </div>
-
-                    <div class="form-divider"><span>o crea tu cuenta con otro correo</span></div>
-
                     <h2 class="form-section-title" id="applicant-personal-title"><i class="bi bi-person" aria-hidden="true"></i> Datos personales</h2>
 
                     <div class="row g-4">
@@ -155,11 +148,7 @@
                         </div>
                     </fieldset>
 
-                    <div class="form-section-block">
-                        <label class="form-section-title" for="applicant-cv"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Curriculum vitae</label>
-                        <input class="form-control auth-file-control" id="applicant-cv" name="applicant-cv" type="file" accept=".pdf,.doc,.docx" disabled aria-describedby="applicant-cv-help">
-                        <div class="form-text" id="applicant-cv-help">La carga del CV se habilitará en una siguiente etapa, después de crear tu cuenta.</div>
-                    </div>
+                    <p class="form-text mt-4">Podrás adjuntar tu CV en PDF al enviar una postulación.</p>
 
                     <div class="form-check registration-check">
                         <input class="form-check-input" id="applicant-communications" name="applicant-communications" type="checkbox">

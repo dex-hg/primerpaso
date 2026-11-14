@@ -17,7 +17,7 @@
 
     <div th:replace="~{fragments/header :: authHeader(@{/registro}, 'Cambiar tipo de cuenta', true)}"></div>
 
-    <main class="auth-main" id="main-content">
+    <main class="auth-main" id="main-content" tabindex="-1">
         <section class="auth-shell registration-shell" aria-labelledby="company-register-title">
             <div class="registration-heading">
                 <span class="auth-heading-icon" aria-hidden="true"><i class="bi bi-buildings"></i></span>
@@ -25,8 +25,8 @@
             </div>
 
             <ol class="registration-progress" aria-label="Progreso del registro">
-                <li class="is-active" data-step-indicator="1" aria-current="step"><span>1</span><strong>Datos de la empresa</strong></li>
-                <li data-step-indicator="2"><span>2</span><strong>Perfil del reclutador</strong></li>
+                <li class="is-active" data-step-indicator="1" aria-current="step"><span>1</span><strong>Empresa</strong></li>
+                <li data-step-indicator="2"><span>2</span><strong>Reclutador</strong></li>
                 <li data-step-indicator="3"><span>3</span><strong>Preferencias</strong></li>
             </ol>
 
@@ -156,11 +156,7 @@
                         </div>
                     </fieldset>
 
-                    <div class="form-section-block">
-                        <label class="form-section-title" for="company-first-opening"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Publica tu primera vacante <small>(opcional)</small></label>
-                        <p class="form-section-help" id="company-first-opening-help">La publicación de vacantes se habilitará en una siguiente etapa, después de crear tu cuenta.</p>
-                        <textarea class="form-control auth-textarea" id="company-first-opening" name="company-first-opening" rows="4" placeholder="La publicación de vacantes estará disponible próximamente" aria-describedby="company-first-opening-help" disabled></textarea>
-                    </div>
+                    <p class="form-text mt-4">Podrás publicar tu primera vacante desde el panel de empresa.</p>
 
                     <div class="form-check registration-check">
                         <input class="form-check-input" id="company-terms" name="company-terms" type="checkbox" required>
