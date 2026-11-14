@@ -27,9 +27,8 @@
 .cuenta-seccion > .cuenta-ayuda { margin-bottom: 0; }
 .cuenta-seccion .form-label { font-size: 0.9rem; font-weight: 650; }
 .cuenta-seccion .form-control, .cuenta-seccion .form-select { min-height: 2.9rem; }
-.cuenta-seccion fieldset:disabled .form-control { background: #f8f9fc; color: #5d687c; }
-.cuenta-estado { padding: 0.8rem 1rem; background: #eaf7ee; border-radius: 0.7rem; color: #24693c; }
-.cuenta-estado.is-error { color: #972e3d; background: #fff0f2; }
+.cuenta-estado { padding: 0.8rem 1rem; background: var(--tema-exito-fondo); border-radius: 0.7rem; color: var(--tema-exito); }
+.cuenta-estado.is-error { color: var(--tema-error); background: var(--tema-error-fondo); }
 .cuenta-acciones { display: flex; justify-content: flex-end; gap: 0.75rem; }
 
 @media (max-width: 991.98px) {
@@ -40,6 +39,6 @@
 }
 
 @media (max-width: 575.98px) {
-    .cuenta-acciones { flex-direction: column-reverse; }
+    .cuenta-acciones { flex-direction: column; }
     .cuenta-seccion { padding: 1.25rem; }
 }

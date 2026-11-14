@@ -38,10 +38,10 @@ public class ControladorVistas {
     @GetMapping("/")
     public String inicio(Model modelo) {
         modelo.addAttribute("categorias", List.of(
-                new CategoriaInicio("Tecnología", "480 oportunidades", "bi-code-slash", "tecnología"),
-                new CategoriaInicio("Administración", "325 oportunidades", "bi-bar-chart", "administración"),
-                new CategoriaInicio("Marketing", "216 oportunidades", "bi-megaphone", "marketing"),
-                new CategoriaInicio("Diseño", "174 oportunidades", "bi-vector-pen", "diseño")));
+                new CategoriaInicio("Tecnología", "bi-code-slash", "tecnología"),
+                new CategoriaInicio("Administración", "bi-bar-chart", "administración"),
+                new CategoriaInicio("Marketing", "bi-megaphone", "marketing"),
+                new CategoriaInicio("Diseño", "bi-vector-pen", "diseño")));
         return "index";
     }
 
@@ -86,6 +86,6 @@ public class ControladorVistas {
         return "redirect:" + RUTAS_ANTERIORES.get(ruta);
     }
 
-    public record CategoriaInicio(String nombre, String oportunidades, String icono, String termino) {
+    public record CategoriaInicio(String nombre, String icono, String termino) {
     }
 }

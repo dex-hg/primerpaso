@@ -83,7 +83,7 @@ function crearPagina(configuracion = {}) {
 prueba("la primera visita usa oscuro antes de construir el contenido", () => {
     const pagina = crearPagina({ domListo: false });
     comprobar.equal(pagina.tema(), "dark");
-    comprobar.equal(pagina.meta.get("content"), "#101820");
+    comprobar.equal(pagina.meta.get("content"), "#10192b");
     comprobar.ok(pagina.botones.every((boton) => boton.disabled));
     pagina.cargarDom();
     comprobar.ok(pagina.botones.every((boton) => !boton.disabled));

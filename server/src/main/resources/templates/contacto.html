@@ -21,6 +21,7 @@
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/publicas.css}">
     <th:block th:replace="~{fragments/tema :: recursos}"></th:block>
 </head>
 
@@ -32,7 +33,7 @@
 
 <div th:replace="~{fragments/header :: siteHeader}"></div>
 
-<main id="main-content">
+<main id="main-content" tabindex="-1">
 
     <section class="hero-section">
         <div class="container">
@@ -88,8 +89,7 @@
                 </h2>
 
                 <p>
-                    Elige el medio que prefieras o envíanos directamente
-                    un mensaje mediante el formulario.
+                    Consulta los datos de contacto o revisa los campos de tu mensaje.
                 </p>
             </div>
 
@@ -127,7 +127,7 @@
                                 <div>
                                     <strong>Correo electrónico</strong>
                                     <p class="mb-0">
-                                        <a href="mailto:hola@primerpaso.pe">
+                                        <a class="text-decoration-underline" href="mailto:hola@primerpaso.pe">
                                             hola@primerpaso.pe
                                         </a>
                                     </p>
@@ -176,16 +176,15 @@
                         <div class="job-card-top">
                             <div>
                                 <span class="eyebrow">
-                                    Escríbenos
+                                    Formulario de contacto
                                 </span>
 
-                                <h3 class="mb-1">
-                                    Envíanos un mensaje
-                                </h3>
+                                <h2 class="h5 mb-1">
+                                    Revisa tu mensaje
+                                </h2>
 
                                 <p class="mb-0">
-                                    Completa los siguientes datos y cuéntanos
-                                    cómo podemos ayudarte.
+                                    Comprueba que tus datos y tu mensaje estén completos.
                                 </p>
                             </div>
 

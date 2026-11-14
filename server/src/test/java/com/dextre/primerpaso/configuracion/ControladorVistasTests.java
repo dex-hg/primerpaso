@@ -76,6 +76,15 @@ class ControladorVistasTests {
     }
 
     @Test
+    void inicioIdentificaLasVacantesDeEjemploYEnlazaLasAccionesDisponibles() throws Exception {
+        assertThat(obtenerHtml("/"))
+                .contains("Busca entre las vacantes de ejemplo", "Quitar filtro",
+                        "href=\"/panel/postulante/vacantes\"", "href=\"/panel/empresa/vacantes/nueva\"",
+                        "href=\"/css/publicas.css\"")
+                .doesNotContain("data-bs-ride=\"carousel\"", "save-job-button", "newsletter-form", "href=\"#\"");
+    }
+
+    @Test
     void seleccionDeRegistroEnlazaAmbosTiposDeCuenta() throws Exception {
         String html = obtenerHtml("/registro");
 

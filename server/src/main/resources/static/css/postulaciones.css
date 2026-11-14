@@ -5,25 +5,32 @@
 .postulacion-contenido h3 { font-size: 1.05rem; margin-top: 1.5rem; }
 .postulacion-formulario { max-width: 54rem; width: 100%; }
 .postulacion-formulario textarea { line-height: 1.7; resize: vertical; min-height: 16rem; }
-.postulacion-aviso { margin: 1.25rem 0; color: #526079; font-size: .94rem; }
+.postulacion-aviso { margin: 1.25rem 0; color: var(--color-muted); font-size: .94rem; }
 .postulacion-acciones, .postulacion-filtros, .postulacion-paginacion { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
-.postulacion-filtros select { min-width: 13rem; }
+.postulacion-filtros > div { min-width: 0; }
 .postulacion-herramientas { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
 .postulacion-herramientas p { margin: 0; }
 .postulacion-lista { display: grid; gap: 1rem; }
 .postulacion-tarjeta { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .postulacion-tarjeta > div { min-width: 0; overflow-wrap: anywhere; }
 .postulacion-tarjeta h2 { margin-top: .75rem; }
+.postulacion-tarjeta h2 + p { margin: 0.35rem 0; }
 .postulacion-tarjeta .btn { flex-shrink: 0; }
-.postulacion-fecha { color: #526079; font-size: .9rem; margin-bottom: 0; }
+.postulacion-fecha { color: var(--color-muted); font-size: .9rem; margin-bottom: 0; }
+.postulacion-estado { max-width: 100%; font-weight: 650; overflow-wrap: anywhere; }
+.panel-bienvenida .postulacion-estado { margin-bottom: 0.65rem; }
+.postulacion-estado[data-estado="enviada"] { color: var(--tema-info); background: var(--tema-info-fondo); }
+.postulacion-estado[data-estado="en_revision"] { color: var(--tema-aviso); background: var(--tema-aviso-fondo); }
+.postulacion-estado:is([data-estado="seleccionada"], [data-estado="contratada"]) { color: var(--tema-exito); background: var(--tema-exito-fondo); }
+.postulacion-estado[data-estado="descartada"] { color: var(--tema-error); background: var(--tema-error-fondo); }
 .postulacion-vacio { text-align: center; padding: 2.5rem 1.5rem; }
 .postulacion-columnas { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .postulacion-carta { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; margin-bottom: 0; }
 .postulacion-datos { display: grid; gap: .25rem; }
-.postulacion-datos dt { margin-top: .75rem; color: #526079; font-size: .9rem; }
+.postulacion-datos dt { margin-top: .75rem; color: var(--color-muted); font-size: .9rem; }
 .postulacion-datos dd { margin: 0; overflow-wrap: anywhere; }
 .postulacion-habilidades { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
-.postulacion-habilidades li { background: #eef1ff; border-radius: .5rem; padding: .3rem .6rem; overflow-wrap: anywhere; }
+.postulacion-habilidades li { background: var(--tema-control); color: var(--color-muted); border-radius: .5rem; padding: .3rem .6rem; overflow-wrap: anywhere; }
 .postulacion-paginacion { justify-content: center; align-items: center; }
 @media (max-width: 767px) {
     .postulacion-columnas { grid-template-columns: minmax(0, 1fr); }

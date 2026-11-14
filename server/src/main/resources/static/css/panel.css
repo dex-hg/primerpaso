@@ -5,15 +5,6 @@
     background: var(--color-surface-soft);
 }
 
-.panel-header .nav-link.active {
-    color: var(--color-primary-dark);
-    background: var(--color-primary-soft);
-}
-
-.panel-header .navbar-collapse {
-    flex-grow: 0;
-}
-
 .panel-main {
     padding-top: 1.5rem;
     padding-bottom: 3.5rem;
@@ -30,11 +21,6 @@
 
 .panel-enlace:hover {
     color: var(--color-ink);
-}
-
-.panel-enlace:focus-visible {
-    outline: 2px solid var(--color-primary-dark);
-    outline-offset: 4px;
 }
 
 .panel-enlace-volver {
@@ -56,24 +42,25 @@
 
 .panel-estado {
     margin: 0;
-    color: #3d6254;
+    color: var(--color-muted);
     font-size: 0.875rem;
     font-weight: 600;
 }
 
 .panel-estado.is-error {
-    color: #b42318;
+    color: var(--tema-error);
 }
 
 .panel-bienvenida {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    flex-wrap: wrap;
+    gap: 1.25rem;
     margin-bottom: 1.5rem;
     padding: clamp(1.5rem, 4vw, 2.5rem);
-    background: linear-gradient(120deg, #edf2ff, #f8faff);
-    border: 1px solid #dfe7ff;
+    background: var(--color-primary-soft);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-large);
 }
 
@@ -99,7 +86,7 @@
 .panel-bienvenida p {
     max-width: 42rem;
     margin: 0;
-    color: #46536b;
+    color: var(--color-muted);
     overflow-wrap: anywhere;
 }
 
@@ -110,8 +97,8 @@
     flex: 0 0 5.5rem;
     place-items: center;
     color: var(--color-primary-dark);
-    background: rgba(255, 255, 255, 0.75);
-    border: 1px solid #dfe7ff;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 1.5rem;
     font-size: 2.4rem;
 }
@@ -119,13 +106,14 @@
 .panel-tarjeta,
 .panel-modulo {
     padding: 1.5rem;
-    background: #fff;
+    min-width: 0;
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-medium);
 }
 
 .panel-tarjeta {
-    box-shadow: 0 4px 15px rgba(29, 46, 92, 0.035);
+    box-shadow: var(--shadow-card);
 }
 
 .panel-tarjeta-encabezado {
@@ -177,8 +165,8 @@
 .panel-tipo {
     display: inline-block;
     padding: 0.1rem 0.65rem;
-    color: #344054;
-    background: #f0f2f7;
+    color: var(--color-muted);
+    background: var(--tema-control);
     border-radius: 999px;
     font-size: 0.82rem;
 }
@@ -221,7 +209,7 @@
 }
 
 .panel-proximamente {
-    color: #596579;
+    color: var(--color-muted);
     font-size: 0.75rem;
     font-weight: 600;
 }

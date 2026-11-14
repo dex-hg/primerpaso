@@ -12,6 +12,7 @@
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <link rel="stylesheet" th:href="@{/css/publicas.css}">
     <th:block th:replace="~{fragments/tema :: recursos}"></th:block>
 </head>
 
@@ -20,98 +21,41 @@
 
     <div th:replace="~{fragments/header :: siteHeader}"></div>
 
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
         <section class="hero-section" id="inicio">
             <div class="container">
                 <div class="hero-panel">
-                    <div class="row align-items-center g-5">
-                        <div class="col-lg-5">
-                            <span class="eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> Oportunidades para
-                                empezar</span>
-                            <h1>Da tu primer paso hacia tu futuro profesional</h1>
-                            <p class="hero-description">Encuentra prácticas, empleos y oportunidades creadas para
-                                impulsar tu talento.</p>
+                    <div class="row align-items-center g-4 g-xl-5">
+                        <div class="col-md-6">
+                            <h1>Encuentra tu primera oportunidad laboral</h1>
+                            <p class="hero-description">Explora prácticas y primeros empleos para estudiantes y recién egresados.</p>
 
-                            <div class="hero-actions d-flex flex-column flex-sm-row gap-3">
-                                <a class="btn btn-primary-custom btn-lg" href="#explorar-empleos">Buscar empleo</a>
-                                <a class="btn btn-soft btn-lg" href="#para-empresas">Soy una empresa</a>
-                            </div>
-
-                            <form class="hero-search-form needs-validation" id="job-search-form" novalidate>
-                                <div class="search-field">
-                                    <i class="bi bi-search" aria-hidden="true"></i>
-                                    <label class="visually-hidden" for="job-search-input">Puesto, carrera o palabra
-                                        clave</label>
+                            <form class="hero-search-form" id="job-search-form" role="search"
+                                  aria-label="Buscar ejemplos de vacantes" novalidate>
+                                <label for="job-search-input">Busca entre las vacantes de ejemplo</label>
+                                <div class="hero-search-controles">
                                     <input class="form-control" id="job-search-input" name="job-search-input"
-                                        type="search" placeholder="Puesto, carrera o palabra clave" autocomplete="off"
-                                        required>
-                                    <div class="invalid-feedback">Ingresa un puesto o una palabra clave.</div>
+                                           type="search" placeholder="Ej. Desarrollo web"
+                                           autocomplete="off" maxlength="120" required>
+                                    <button class="btn btn-primary-custom" type="submit">
+                                        <i class="bi bi-search me-1" aria-hidden="true"></i> Buscar
+                                    </button>
                                 </div>
-                                <button class="btn btn-dark-custom" type="submit">Buscar</button>
+                                <p class="invalid-feedback mb-0" id="job-search-error" hidden>Ingresa un puesto o una palabra clave.</p>
                             </form>
+
+                            <div class="hero-actions">
+                                <a class="text-link" href="#explorar-empleos">Explorar por área</a>
+                                <a class="text-link" href="#para-empresas">Soy una empresa</a>
+                            </div>
                         </div>
 
-                        <div class="col-lg-7">
-                            <div class="hero-visual">
-                                <div class="carousel slide carousel-fade" id="hero-carousel" data-bs-ride="carousel"
-                                    data-bs-interval="5000">
-                                    <div class="carousel-indicators">
-                                        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="0"
-                                            class="active" aria-current="true" aria-label="Imagen 1"></button>
-                                        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="1"
-                                            aria-label="Imagen 2"></button>
-                                        <button type="button" data-bs-target="#hero-carousel" data-bs-slide-to="2"
-                                            aria-label="Imagen 3"></button>
-                                    </div>
-                                    <div class="carousel-inner">
-                                        <div class="carousel-item active">
-                                            <img th:src="@{/assets/images/hero-image-1.jpg}"
-                                                class="d-block w-100"
-                                                alt="Jóvenes profesionales colaborando frente a una laptop">
-                                        </div>
-                                        <div class="carousel-item">
-                                            <img th:src="@{/assets/images/hero-image-2.jpg}"
-                                                class="d-block w-100" alt="Equipo reunido para desarrollar un proyecto">
-                                        </div>
-                                        <div class="carousel-item">
-                                            <img th:src="@{/assets/images/hero-image-3.jpg}"
-                                                class="d-block w-100"
-                                                alt="Profesionales trabajando juntos en una oficina">
-                                        </div>
-                                    </div>
-                                    <button class="carousel-control-prev" type="button" data-bs-target="#hero-carousel"
-                                        data-bs-slide="prev">
-                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                        <span class="visually-hidden">Imagen anterior</span>
-                                    </button>
-                                    <button class="carousel-control-next" type="button" data-bs-target="#hero-carousel"
-                                        data-bs-slide="next">
-                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                        <span class="visually-hidden">Imagen siguiente</span>
-                                    </button>
-                                </div>
-
-                                <div class="hero-stats" aria-label="Estadísticas de PrimerPaso">
-                                    <article class="hero-stat-card stat-vacancies">
-                                        <span class="stat-icon" aria-hidden="true"><i
-                                                class="bi bi-bag-check"></i></span>
-                                        <strong>2,450+</strong>
-                                        <span>Vacantes activas</span>
-                                    </article>
-                                    <article class="hero-stat-card stat-companies">
-                                        <span class="stat-icon" aria-hidden="true"><i
-                                                class="bi bi-buildings"></i></span>
-                                        <strong>1,200+</strong>
-                                        <span>Empresas confiables</span>
-                                    </article>
-                                    <article class="hero-stat-card stat-opportunities">
-                                        <span class="stat-icon" aria-hidden="true"><i
-                                                class="bi bi-briefcase"></i></span>
-                                        <strong>8,950+</strong>
-                                        <span>Oportunidades publicadas</span>
-                                    </article>
-                                </div>
-                            </div>
+                        <div class="col-md-6">
+                            <figure class="hero-visual">
+                                <img th:src="@{/assets/images/hero-image-1.jpg}" fetchpriority="high"
+                                     width="1440" height="960"
+                                     alt="Jóvenes profesionales colaborando frente a una laptop">
+                            </figure>
                         </div>
                     </div>
                 </div>
@@ -122,12 +66,10 @@
             <div class="container">
                 <div class="section-heading row align-items-end g-3">
                     <div class="col-lg-7">
-                        <span class="eyebrow">Explora por área</span>
-                        <h2>Encuentra una oportunidad para tu perfil</h2>
-                        <p>Descubre opciones pensadas para estudiantes, egresados y jóvenes profesionales.</p>
+                        <h2>Explora por área</h2>
                     </div>
                     <div class="col-lg-5 text-lg-end">
-                        <a class="text-link" href="#oportunidades-destacadas">Ver oportunidades destacadas <i
+                        <a class="text-link" href="#oportunidades-destacadas">Ver vacantes de ejemplo <i
                                 class="bi bi-arrow-right" aria-hidden="true"></i></a>
                     </div>
                 </div>
@@ -144,12 +86,7 @@
                                 aria-hidden="true"></i>
                             </span>
 
-                            <span class="category-copy">
-                                <strong th:text="${categoria.nombre}">Tecnología</strong>
-                                <small th:text="${categoria.oportunidades}">
-                                    480 oportunidades
-                                </small>
-                            </span>
+                            <strong th:text="${categoria.nombre}">Tecnología</strong>
 
                             <i class="bi bi-arrow-up-right category-arrow"
                             aria-hidden="true"></i>
@@ -162,22 +99,24 @@
         <section class="section-space featured-section" id="oportunidades-destacadas">
             <div class="container">
                 <div class="section-heading text-center mx-auto">
-                    <span class="eyebrow">Vacantes recientes</span>
-                    <h2>Oportunidades destacadas</h2>
-                    <p>Conoce algunas posiciones disponibles y empieza a construir tu experiencia.</p>
+                    <h2 id="titulo-oportunidades" tabindex="-1">Vacantes de ejemplo</h2>
+                    <p>Explora ejemplos por área. Inicia sesión para consultar las vacantes vigentes y postular.</p>
+                    <a class="text-link d-inline-block mt-2" th:href="@{/panel/postulante/vacantes}">
+                        Ver vacantes vigentes <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
                 </div>
 
-                <p class="search-results-count" id="search-results-count" role="status" aria-live="polite"></p>
+                <div class="resultados-herramientas">
+                    <p class="search-results-count" id="search-results-count" role="status" aria-live="polite"></p>
+                    <button class="btn btn-soft" id="clear-search-button" type="button" hidden>Quitar filtro</button>
+                </div>
 
                 <div class="row g-4" id="job-results-grid">
                     <div class="col-md-6 col-xl-3" data-job-card
-                        data-keywords="tecnología frontend desarrollo sistemas remoto">
-                        <article class="job-card h-100">
+                        data-keywords="tecnología frontend desarrollo web sistemas híbrida lima">
+                        <article class="job-card d-flex flex-column h-100">
                             <div class="job-card-top">
-                                <span class="company-logo company-logo-blue">NV</span>
-                                <button class="save-job-button" type="button"
-                                    aria-label="Guardar vacante de practicante de desarrollo frontend"><i
-                                        class="bi bi-bookmark" aria-hidden="true"></i></button>
+                                <span class="category-icon" aria-hidden="true"><i class="bi bi-code-slash"></i></span>
                             </div>
                             <span class="job-type">Prácticas</span>
                             <h3>Practicante de Desarrollo Frontend</h3>
@@ -186,18 +125,14 @@
                                 <li><i class="bi bi-geo-alt" aria-hidden="true"></i> Lima, modalidad híbrida</li>
                                 <li><i class="bi bi-clock" aria-hidden="true"></i> Medio tiempo</li>
                             </ul>
-                            <button class="btn btn-outline-primary-custom w-100" type="button">Ver oportunidad</button>
                         </article>
                     </div>
 
                     <div class="col-md-6 col-xl-3" data-job-card
                         data-keywords="marketing comunicación contenido redes sociales remoto">
-                        <article class="job-card h-100">
+                        <article class="job-card d-flex flex-column h-100">
                             <div class="job-card-top">
-                                <span class="company-logo company-logo-violet">AL</span>
-                                <button class="save-job-button" type="button"
-                                    aria-label="Guardar vacante de asistente de marketing"><i class="bi bi-bookmark"
-                                        aria-hidden="true"></i></button>
+                                <span class="category-icon" aria-hidden="true"><i class="bi bi-megaphone"></i></span>
                             </div>
                             <span class="job-type">Primer empleo</span>
                             <h3>Asistente Junior de Marketing</h3>
@@ -206,18 +141,14 @@
                                 <li><i class="bi bi-geo-alt" aria-hidden="true"></i> Remoto, Perú</li>
                                 <li><i class="bi bi-clock" aria-hidden="true"></i> Tiempo completo</li>
                             </ul>
-                            <button class="btn btn-outline-primary-custom w-100" type="button">Ver oportunidad</button>
                         </article>
                     </div>
 
                     <div class="col-md-6 col-xl-3" data-job-card
                         data-keywords="administración datos análisis excel finanzas presencial">
-                        <article class="job-card h-100">
+                        <article class="job-card d-flex flex-column h-100">
                             <div class="job-card-top">
-                                <span class="company-logo company-logo-teal">FP</span>
-                                <button class="save-job-button" type="button"
-                                    aria-label="Guardar vacante de analista de datos junior"><i class="bi bi-bookmark"
-                                        aria-hidden="true"></i></button>
+                                <span class="category-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span>
                             </div>
                             <span class="job-type">Trainee</span>
                             <h3>Analista de Datos Junior</h3>
@@ -226,18 +157,14 @@
                                 <li><i class="bi bi-geo-alt" aria-hidden="true"></i> San Isidro, Lima</li>
                                 <li><i class="bi bi-clock" aria-hidden="true"></i> Tiempo completo</li>
                             </ul>
-                            <button class="btn btn-outline-primary-custom w-100" type="button">Ver oportunidad</button>
                         </article>
                     </div>
 
                     <div class="col-md-6 col-xl-3" data-job-card
                         data-keywords="diseño experiencia usuario ux ui producto híbrido">
-                        <article class="job-card h-100">
+                        <article class="job-card d-flex flex-column h-100">
                             <div class="job-card-top">
-                                <span class="company-logo company-logo-coral">CP</span>
-                                <button class="save-job-button" type="button"
-                                    aria-label="Guardar vacante de practicante de diseño de producto"><i
-                                        class="bi bi-bookmark" aria-hidden="true"></i></button>
+                                <span class="category-icon" aria-hidden="true"><i class="bi bi-vector-pen"></i></span>
                             </div>
                             <span class="job-type">Prácticas</span>
                             <h3>Practicante de Diseño de Producto</h3>
@@ -246,17 +173,14 @@
                                 <li><i class="bi bi-geo-alt" aria-hidden="true"></i> Miraflores, modalidad híbrida</li>
                                 <li><i class="bi bi-clock" aria-hidden="true"></i> Medio tiempo</li>
                             </ul>
-                            <button class="btn btn-outline-primary-custom w-100" type="button">Ver oportunidad</button>
                         </article>
                     </div>
                 </div>
 
-                <div class="empty-state d-none" id="job-empty-state" role="status">
+                <div class="empty-state mt-3" id="job-empty-state" hidden>
                     <i class="bi bi-search" aria-hidden="true"></i>
                     <h3>No encontramos coincidencias</h3>
                     <p>Prueba con términos como “tecnología”, “marketing” o “datos”.</p>
-                    <button class="btn btn-soft" id="clear-search-button" type="button">Ver todas las
-                        oportunidades</button>
                 </div>
             </div>
         </section>
@@ -264,7 +188,6 @@
         <section class="section-space" id="recursos">
             <div class="container">
                 <div class="section-heading text-center mx-auto">
-                    <span class="eyebrow">Tu ruta profesional</span>
                     <h2>Empieza en tres pasos</h2>
                     <p>Crea un perfil claro, explora vacantes compatibles y postula con confianza.</p>
                 </div>
@@ -272,7 +195,6 @@
                 <div class="row g-4 process-grid">
                     <div class="col-md-4">
                         <article class="process-card">
-                            <span class="process-number">01</span>
                             <span class="process-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
                             <h3>Crea tu perfil</h3>
                             <p>Presenta tu formación, habilidades e intereses de manera sencilla.</p>
@@ -280,7 +202,6 @@
                     </div>
                     <div class="col-md-4">
                         <article class="process-card">
-                            <span class="process-number">02</span>
                             <span class="process-icon"><i class="bi bi-funnel" aria-hidden="true"></i></span>
                             <h3>Explora opciones</h3>
                             <p>Encuentra oportunidades acordes con tu etapa y área profesional.</p>
@@ -288,7 +209,6 @@
                     </div>
                     <div class="col-md-4">
                         <article class="process-card">
-                            <span class="process-number">03</span>
                             <span class="process-icon"><i class="bi bi-send-check" aria-hidden="true"></i></span>
                             <h3>Postula</h3>
                             <p>Revisa los requisitos, prepara tu perfil y envía tu postulación.</p>
@@ -303,13 +223,12 @@
                 <div class="company-panel">
                     <div class="row align-items-center g-4">
                         <div class="col-lg-8">
-                            <span class="eyebrow eyebrow-light">Talento con potencial</span>
                             <h2>Conecta tu empresa con nuevos profesionales</h2>
                             <p>Publica oportunidades y acerca tu organización a estudiantes y jóvenes que buscan crecer.
                             </p>
                         </div>
                         <div class="col-lg-4 text-lg-end">
-                            <button class="btn btn-light btn-lg" type="button">Publicar una oportunidad</button>
+                            <a class="btn btn-light" th:href="@{/panel/empresa/vacantes/nueva}">Publicar una oportunidad</a>
                         </div>
                     </div>
                 </div>
