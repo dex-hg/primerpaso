@@ -36,8 +36,10 @@ BEGIN
         END IF;
     END LOOP;
 
-    IF (SELECT count(*) FROM pg_class WHERE relnamespace = esquema AND relkind IN ('r', 'p')) < 20
-        OR to_regclass('primerpaso.limites_inicio_sesion') IS NULL THEN
+    IF (SELECT count(*) FROM pg_class WHERE relnamespace = esquema AND relkind IN ('r', 'p')) < 22
+        OR to_regclass('primerpaso.limites_inicio_sesion') IS NULL
+        OR to_regclass('primerpaso.archivos_curriculo') IS NULL
+        OR to_regclass('primerpaso.paginas_curriculo') IS NULL THEN
         RAISE EXCEPTION 'Faltan tablas del esquema base.';
     END IF;
     FOR objeto IN SELECT oid, relname, relowner, relrowsecurity, relkind FROM pg_class
@@ -68,11 +70,20 @@ BEGIN
             END IF;
         END LOOP;
         IF has_table_privilege(aplicacion.oid, objeto.oid, 'TRUNCATE, TRIGGER, REFERENCES')
-            OR (objeto.relname NOT IN ('job_skills', 'limites_inicio_sesion')
+            OR (objeto.relname NOT IN ('job_skills', 'limites_inicio_sesion', 'resumes')
                 AND has_table_privilege(aplicacion.oid, objeto.oid, 'DELETE'))
-            OR (objeto.relname IN ('resumes', 'projects')
+            OR (objeto.relname = 'projects'
                 AND has_any_column_privilege(aplicacion.oid, objeto.oid, 'SELECT, INSERT, UPDATE, REFERENCES')) THEN
             RAISE EXCEPTION 'El rol de Spring tiene permisos fuera de alcance sobre %.', objeto.relname;
+        END IF;
+        IF objeto.relname IN ('resumes', 'archivos_curriculo', 'paginas_curriculo') AND (
+            NOT has_table_privilege(aplicacion.oid, objeto.oid, 'SELECT')
+            OR NOT has_table_privilege(aplicacion.oid, objeto.oid, 'INSERT')
+            OR has_any_column_privilege(aplicacion.oid, objeto.oid, 'UPDATE')) THEN
+            RAISE EXCEPTION 'Permisos inesperados para los CV inmutables en %.', objeto.relname;
+        END IF;
+        IF objeto.relname = 'resumes' AND NOT has_table_privilege(aplicacion.oid, objeto.oid, 'DELETE') THEN
+            RAISE EXCEPTION 'Falta permiso para eliminar cargas de CV sin postulación.';
         END IF;
         IF objeto.relname = 'limites_inicio_sesion' AND NOT (
             has_table_privilege(aplicacion.oid, objeto.oid, 'SELECT')

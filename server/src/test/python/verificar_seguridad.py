@@ -185,13 +185,13 @@ def comprobar_migracion_supabase(entorno):
         ALTER ROLE primerpaso_app LOGIN;
         INSERT INTO primerpaso.careers(name_career) VALUES ('Dato anterior a V004');
         """, base='qa_supabase')
-    assert ejecutar_archivo('02_verificar.sql') == '20'
+    assert ejecutar_archivo('02_verificar.sql') == '22'
 
     # Reproduce un esquema anterior a V004 dentro de esta base desechable.
     entorno.sql('DROP TABLE primerpaso.limites_inicio_sesion;', base='qa_supabase')
     for _ in range(2):
         ejecutar_archivo('04_limites_inicio_sesion.sql')
-    assert ejecutar_archivo('02_verificar.sql') == '20'
+    assert ejecutar_archivo('02_verificar.sql') == '22'
     assert entorno.sql("""
         SET ROLE primerpaso_app;
         SELECT name_career FROM primerpaso.careers;

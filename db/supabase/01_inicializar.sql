@@ -17,7 +17,7 @@ CREATE SCHEMA primerpaso;
 REVOKE ALL ON SCHEMA primerpaso FROM PUBLIC, anon, authenticated, service_role, authenticator;
 COMMIT;
 
--- El esquema base administra su propia transacción e incluye V001 a V004.
+-- El esquema base administra su propia transacción e incluye V001 a V005.
 SET search_path TO primerpaso, pg_temp;
 \ir ../primerpaso.sql
 
@@ -61,6 +61,10 @@ GRANT UPDATE (estado, respondida_en, resuelta_en, id_responsable_resolucion)
     ON ofertas_contratacion TO primerpaso_app;
 GRANT DELETE ON job_skills TO primerpaso_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON limites_inicio_sesion TO primerpaso_app;
+GRANT SELECT, INSERT ON resumes, archivos_curriculo, paginas_curriculo TO primerpaso_app;
+GRANT DELETE ON resumes TO primerpaso_app;
+GRANT USAGE ON SEQUENCE resumes_id_resume_seq TO primerpaso_app;
+GRANT UPDATE (resume_id_application) ON applications TO primerpaso_app;
 
 DO $$
 DECLARE
