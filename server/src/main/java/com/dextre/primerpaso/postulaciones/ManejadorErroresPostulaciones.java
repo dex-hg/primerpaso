@@ -15,8 +15,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.dextre.primerpaso.chat.ControladorChat;
 import com.dextre.primerpaso.contratacion.ControladorContratacion;
+import com.dextre.primerpaso.curriculos.ControladorCurriculos;
 
-@RestControllerAdvice(assignableTypes = {ControladorPostulaciones.class, ControladorChat.class, ControladorContratacion.class})
+@RestControllerAdvice(assignableTypes = {ControladorPostulaciones.class, ControladorChat.class,
+        ControladorContratacion.class, ControladorCurriculos.class})
 public class ManejadorErroresPostulaciones {
 
     @ExceptionHandler(ResponseStatusException.class)

@@ -31,6 +31,14 @@ class LimiteSolicitudes {
 
     /** Devuelve 0 al admitir o los segundos de espera al rechazar. */
     synchronized int consumir(Operacion operacion, String origen) {
+        return consumir(operacion, origen, true);
+    }
+
+    synchronized int consumirPorCuenta(Operacion operacion, long idUsuario) {
+        return consumir(operacion, "cuenta:" + idUsuario, false);
+    }
+
+    private int consumir(Operacion operacion, String origen, boolean incluirGlobal) {
         Instant ahora = reloj.instant();
         if (!limpiarEn.isAfter(ahora)) {
             origenes.values().removeIf(ventana -> !ventana.venceEn.isAfter(ahora));
@@ -38,7 +46,7 @@ class LimiteSolicitudes {
         }
         Clave clave = new Clave(operacion, origen);
         Ventana porOrigen = origenes.get(clave);
-        Ventana global = globales.get(operacion);
+        Ventana global = incluirGlobal ? globales.get(operacion) : null;
         int espera = Math.max(espera(porOrigen, operacion.maximoOrigen, ahora),
                 espera(global, operacion.maximoGlobal, ahora));
         if (espera > 0) {
@@ -48,7 +56,7 @@ class LimiteSolicitudes {
             return 60;
         }
         origenes.put(clave, consumir(porOrigen, operacion.segundosOrigen, ahora));
-        globales.put(operacion, consumir(global, 60, ahora));
+        if (incluirGlobal) globales.put(operacion, consumir(global, 60, ahora));
         return 0;
     }
 
@@ -69,7 +77,9 @@ class LimiteSolicitudes {
     enum Operacion {
         INICIO_SESION(25, 900, 90),
         REGISTRO(6, 900, 30),
-        TOKEN_CSRF(60, 60, 300);
+        TOKEN_CSRF(60, 60, 300),
+        SUBIDA_CV(5, 900, 40),
+        LECTURA_CV(90, 60, 600);
 
         private final int maximoOrigen;
         private final int segundosOrigen;

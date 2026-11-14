@@ -93,6 +93,20 @@ public class ComprobacionBaseDatos implements ApplicationRunner {
         if (!Boolean.TRUE.equals(esquemaLimites)) {
             throw new IllegalStateException("Aplica V004 de seguridad y verifica los permisos del rol de PrimerPaso.");
         }
+        Boolean esquemaCurriculos = jdbc.queryForObject("""
+                SELECT to_regclass('archivos_curriculo') IS NOT NULL AND to_regclass('paginas_curriculo') IS NOT NULL
+                    AND has_table_privilege(to_regclass('archivos_curriculo'), 'SELECT')
+                    AND has_table_privilege(to_regclass('archivos_curriculo'), 'INSERT')
+                    AND has_table_privilege(to_regclass('paginas_curriculo'), 'SELECT')
+                    AND has_table_privilege(to_regclass('paginas_curriculo'), 'INSERT')
+                    AND has_table_privilege(to_regclass('resumes'), 'INSERT')
+                    AND has_table_privilege(to_regclass('resumes'), 'DELETE')
+                    AND has_sequence_privilege(to_regclass('resumes_id_resume_seq'), 'USAGE')
+                    AND has_column_privilege(to_regclass('applications'), 'resume_id_application', 'UPDATE')
+                """, Boolean.class);
+        if (!Boolean.TRUE.equals(esquemaCurriculos)) {
+            throw new IllegalStateException("Aplica V005 de CVs y verifica los permisos del rol de PrimerPaso.");
+        }
         REGISTRO.info("Conexión con PostgreSQL y tablas del proyecto comprobadas.");
     }
 }

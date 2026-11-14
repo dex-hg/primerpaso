@@ -41,6 +41,12 @@ class FiltroProteccionApi extends OncePerRequestFilter {
             cadena.doFilter(solicitud, respuesta);
             return;
         }
+        // Única excepción binaria: FiltroCargaCurriculos ya autenticó, comprobó
+        // CSRF, tamaño declarado, frecuencia y concurrencia antes de leerla.
+        if (ruta.equals("/api/curriculos") && "POST".equals(solicitud.getMethod())) {
+            cadena.doFilter(solicitud, respuesta);
+            return;
+        }
         Operacion operacion = obtenerOperacion(ruta, solicitud.getMethod());
         if (operacion != null) {
             respuesta.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");

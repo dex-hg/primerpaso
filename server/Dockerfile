@@ -13,4 +13,5 @@ COPY --from=compilacion /primerpaso.jar ./primerpaso.jar
 # Render permite leer los archivos de /etc/secrets al grupo 1000.
 USER 10001:1000
 EXPOSE 10000
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=55.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/opt/primerpaso/primerpaso.jar"]
+# Reserva memoria para un solo procesador de PDF (heap de 96 MiB).
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=35.0", "-Xss512k", "-XX:+ExitOnOutOfMemoryError", "-jar", "/opt/primerpaso/primerpaso.jar"]

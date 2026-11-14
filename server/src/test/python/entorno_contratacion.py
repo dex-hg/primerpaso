@@ -15,7 +15,8 @@ from urllib.request import urlopen
 SERVIDOR = Path(__file__).resolve().parents[3]
 ESQUEMA = SERVIDOR.parent / 'db' / 'primerpaso.sql'
 MIGRACIONES = tuple(ESQUEMA.parent / 'migraciones' / nombre for nombre in (
-    'V002__contratacion.sql', 'V003__lecturas_notificaciones.sql', 'V004__limites_inicio_sesion.sql'))
+    'V002__contratacion.sql', 'V003__lecturas_notificaciones.sql', 'V004__limites_inicio_sesion.sql',
+    'V005__curriculos_pdf.sql'))
 JAR = SERVIDOR / 'target' / 'primerpaso-0.0.1-SNAPSHOT.jar'
 
 

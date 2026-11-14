@@ -42,7 +42,9 @@ public class FiltroAccesoPanel extends OncePerRequestFilter {
     private static final Pattern RUTAS_POSTULACIONES = Pattern.compile(
             "/panel/(postulante|empresa)/postulaciones(?:/[1-9][0-9]*)?");
     private static final Pattern API_POSTULACIONES = Pattern.compile(
-            "/api/postulaciones(?:/[1-9][0-9]*(?:/estado|/retirar|/ofertas(?:/[1-9][0-9]*/(?:respuesta|retirar|confirmar))?)?)?");
+            "/api/postulaciones(?:/[1-9][0-9]*(?:/estado|/retirar|/curriculo(?:/pdf|/paginas/[1-5])?|/ofertas(?:/[1-9][0-9]*/(?:respuesta|retirar|confirmar))?)?)?");
+    private static final Pattern API_CURRICULOS = Pattern.compile(
+            "/api/curriculos(?:/[1-9][0-9]*(?:/pdf|/paginas/[1-5])?)?");
     private static final Pattern RUTAS_CHAT = Pattern.compile(
             "/panel/(postulante|empresa)/(?:mensajes|postulaciones/[1-9][0-9]*/chat)");
     private static final Pattern API_CHAT = Pattern.compile(
@@ -67,7 +69,8 @@ public class FiltroAccesoPanel extends OncePerRequestFilter {
         respuesta.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         UsuarioSesion usuario;
         try {
-            usuario = acceso.consultarUsuario(solicitud, respuesta);
+            usuario = solicitud.getAttribute("usuarioSesion") instanceof UsuarioSesion comprobado
+                    ? comprobado : acceso.consultarUsuario(solicitud, respuesta);
         } catch (AccesoNoAutorizadoException excepcion) {
             if (esApiPrivada(obtenerRuta(solicitud))) {
                 mostrarErrorApi(respuesta, 401);
@@ -89,9 +92,10 @@ public class FiltroAccesoPanel extends OncePerRequestFilter {
                     && ruta.startsWith("/panel/" + usuario.tipoCuenta() + "/"));
         boolean permisoChat = API_CHAT.matcher(ruta).matches() || (RUTAS_CHAT.matcher(ruta).matches()
                 && ruta.startsWith("/panel/" + usuario.tipoCuenta() + "/"));
+        boolean permisoCurriculos = "postulante".equals(usuario.tipoCuenta()) && API_CURRICULOS.matcher(ruta).matches();
         if (!RUTAS_COMUNES.contains(ruta) && !ruta.equals("/api/cuenta")
                 && !ruta.equals("/panel/" + usuario.tipoCuenta()) && !permisoEmpresa && !permisoPostulante
-                && !permisoPostulaciones && !permisoChat && !LEER_NOTIFICACION.matcher(ruta).matches()) {
+                && !permisoPostulaciones && !permisoChat && !permisoCurriculos && !LEER_NOTIFICACION.matcher(ruta).matches()) {
             mostrarError(solicitud, respuesta, 403);
             return;
         }
@@ -104,6 +108,7 @@ public class FiltroAccesoPanel extends OncePerRequestFilter {
                 || ruta.equals("/api/cuenta") || ruta.startsWith("/api/cuenta/")
                 || ruta.equals("/api/postulaciones") || ruta.startsWith("/api/postulaciones/")
                 || ruta.equals("/api/chat") || ruta.startsWith("/api/chat/")
+                || ruta.equals("/api/curriculos") || ruta.startsWith("/api/curriculos/")
                 || ruta.equals("/api/notificaciones") || ruta.startsWith("/api/notificaciones/");
     }
 
