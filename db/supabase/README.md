@@ -40,7 +40,7 @@ $conexionAdmin = @('-h', $servidorSupabase, '-p', '5432', '-U', $usuarioAdminSup
 & $psql -X @conexionAdmin -f .\db\supabase\01_inicializar.sql
 ```
 
-Ejecuta [01_inicializar.sql](01_inicializar.sql) con `psql`, que resuelve el archivo incluido mediante `\ir`. El esquema base ya incluye las migraciones V001 a V004. El instalador se detiene si detecta una instalación previa. Si falla, revisa el error antes de continuar: puede haber creado el esquema privado aunque no haya habilitado el acceso.
+Ejecuta [01_inicializar.sql](01_inicializar.sql) con `psql`, que resuelve el archivo incluido mediante `\ir`. El esquema base ya incluye las migraciones V001 a V005. El instalador se detiene si detecta una instalación previa. Si falla, revisa el error antes de continuar: puede haber creado el esquema privado aunque no haya habilitado el acceso.
 
 Abre la consola de PostgreSQL y asigna al usuario de Spring una contraseña aleatoria, distinta de la de administración:
 
@@ -66,7 +66,7 @@ $conexionSpring = @('-h', $servidorSupabase, '-p', '5432', '-U', $usuarioSpring,
 & $psql -X @conexionSpring -c '\conninfo' -c 'SELECT current_user, current_schema();' -c 'SELECT count(*) FROM primerpaso.users;'
 ```
 
-La consulta debe mostrar `primerpaso_app` y `primerpaso`, y `\conninfo` debe indicar SSL. [02_verificar.sql](02_verificar.sql) revisa que los roles de API no puedan acceder al esquema, las tablas ni las secuencias, que RLS esté habilitada y que el rol de Spring no sea administrador ni propietario. El borrado está limitado a las habilidades asociadas a vacantes y a los contadores temporales de acceso. RLS separa el rol de Spring de los demás; la separación entre cuentas y empresas la comprueba el backend.
+La consulta debe mostrar `primerpaso_app` y `primerpaso`, y `\conninfo` debe indicar SSL. [02_verificar.sql](02_verificar.sql) revisa que los roles de API no puedan acceder al esquema, las tablas ni las secuencias, que RLS esté habilitada y que el rol de Spring no sea administrador ni propietario. El borrado está limitado a las habilidades asociadas a vacantes, los contadores temporales de acceso y los CVs sin postulaciones vinculadas. Los PDF y sus páginas no admiten sobrescritura ni borrado directo por el rol de Spring. RLS separa ese rol de los demás; la separación entre cuentas y empresas la comprueba el backend.
 
 Si elegiste instalar sin datos, ejecuta el inventario y pasa a la sección 4:
 
@@ -76,14 +76,15 @@ Si elegiste instalar sin datos, ejecuta el inventario y pasa a la sección 4:
 
 ### Actualizar una instalación existente
 
-Si tu instalación ya usa el esquema privado y el rol `primerpaso_app`, ejecuta estos dos archivos como administrador antes de arrancar el backend actualizado:
+Si tu instalación ya usa el esquema privado y el rol `primerpaso_app`, ejecuta los archivos pendientes y la verificación como administrador antes de arrancar el backend actualizado:
 
 ```powershell
 & $psql -X @conexionAdmin -f .\db\supabase\04_limites_inicio_sesion.sql
+& $psql -X @conexionAdmin -f .\db\supabase\05_curriculos_pdf.sql
 & $psql -X @conexionAdmin -f .\db\supabase\02_verificar.sql
 ```
 
-V004 añade la tabla y sus permisos, sin modificar las cuentas ni los datos de contratación.
+V004 añade la tabla de límites y sus permisos. V005 añade los PDF reconstruidos, las páginas de vista previa y sus permisos. Ambas conservan las cuentas y los datos de contratación. Los CVs se guardan en el esquema privado mediante JDBC; esta función no requiere habilitar Data API, crear buckets ni entregar claves de servicio al navegador.
 
 ## 3. Opcional: conserva datos existentes
 

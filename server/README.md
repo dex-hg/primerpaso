@@ -20,7 +20,7 @@ Para una demostración local con cuentas listas para usar, consultar [Cuentas de
 
 `.env` está excluido de Git. `.env.example` contiene únicamente valores de ejemplo. La aplicación comprueba la conexión y las tablas al arrancar; no crea ni modifica el esquema automáticamente.
 
-En una base existente, aplica las migraciones pendientes en orden hasta [V004 de seguridad](../db/migraciones/V004__limites_inicio_sesion.sql). Para Supabase, sigue los [pasos de actualización del esquema privado](../db/supabase/README.md#actualizar-una-instalación-existente).
+En una base existente, aplica las migraciones pendientes en orden hasta [V005 de CVs](../db/migraciones/V005__curriculos_pdf.sql). Para Supabase, sigue los [pasos de actualización del esquema privado](../db/supabase/README.md#actualizar-una-instalación-existente).
 
 Para publicar el JAR y sus vistas en un Web Service, sigue la [guía de Render](DESPLIEGUE-RENDER.md).
 
@@ -44,7 +44,7 @@ La cuenta y su perfil, membresía y preferencias se guardan en una transacción.
 
 Las carreras escritas en el formulario y las opciones seleccionadas se resuelven en sus catálogos sin duplicar nombres. Un catálogo inactivo impide el registro y revierte la transacción. `terms_version_user` usa `registro-v1` para identificar esta versión del formulario; el contenido legal de los enlaces de términos sigue pendiente.
 
-Después del registro se puede acceder desde `/iniciar-sesion`, eligiendo el tipo de cuenta registrado. El registro no inicia una sesión automáticamente. La carga de CV, el acceso social, la recuperación de contraseña y el acceso persistente con «Recordarme» siguen pendientes.
+Después del registro se puede acceder desde `/iniciar-sesion`, eligiendo el tipo de cuenta registrado. El registro no inicia una sesión automáticamente. Los CVs se adjuntan al enviar una postulación. El acceso social, la recuperación de contraseña y el acceso persistente con «Recordarme» siguen pendientes.
 
 ## Inicio y cierre de sesión
 
@@ -61,7 +61,7 @@ Después de iniciar sesión, el navegador abre `/panel`. El servidor consulta el
 
 ## Paneles y permisos
 
-Los paneles muestran nombres, correo y tipo de cuenta obtenidos de PostgreSQL. El empresarial también muestra la empresa y el rol actual de la membresía (`administrador` o `reclutador`) y permite gestionar sus vacantes. Los postulantes pueden explorar vacantes y actualizar su formación. Los postulantes pueden enviar cartas de presentación y consultar su historial; las empresas pueden revisar las solicitudes y actualizar su estado. La carga de CV sigue pendiente.
+Los paneles muestran nombres, correo y tipo de cuenta obtenidos de PostgreSQL. El empresarial también muestra la empresa y el rol actual de la membresía (`administrador` o `reclutador`) y permite gestionar sus vacantes. Los postulantes pueden explorar vacantes y actualizar su formación. Los postulantes pueden enviar cartas de presentación y consultar su historial; las empresas pueden revisar las solicitudes y actualizar su estado. El envío permite adjuntar un PDF o reutilizar un CV anterior. El detalle incorpora un visor por páginas y descarga de la copia reconstruida.
 
 | Ruta | Postulante | Empresa con membresía activa |
 | --- | --- | --- |
