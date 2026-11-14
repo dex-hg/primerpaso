@@ -42,7 +42,7 @@
         raiz.setAttribute("data-bs-theme", esOscuro ? "dark" : "light");
 
         document.querySelector('meta[name="theme-color"]')
-            ?.setAttribute("content", esOscuro ? "#101820" : "#ffffff");
+            ?.setAttribute("content", esOscuro ? "#10192b" : "#ffffff");
         document.querySelectorAll("[data-selector-tema]").forEach(actualizarBoton);
     }
 

@@ -1,154 +1,99 @@
 "use strict";
 
-const normalizeText = (value) => value
-    .toLocaleLowerCase("es")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
+function normalizarTexto(texto) {
+    return texto.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
 
-const setFormStatus = (element, message, isError = false) => {
-    if (!element) {
+function iniciarBusqueda() {
+    const formulario = document.getElementById("job-search-form");
+    const campo = document.getElementById("job-search-input");
+    const error = document.getElementById("job-search-error");
+    const titulo = document.getElementById("titulo-oportunidades");
+    const resultados = document.getElementById("search-results-count");
+    const estadoVacio = document.getElementById("job-empty-state");
+    const restablecer = document.getElementById("clear-search-button");
+    if (!formulario || !campo || !error || !titulo || !resultados || !estadoVacio || !restablecer) {
         return;
     }
 
-    element.textContent = message;
-    element.classList.toggle("is-error", isError);
-};
+    const tarjetas = [...document.querySelectorAll("[data-job-card]")].map((tarjeta) => ({
+        elemento: tarjeta,
+        texto: normalizarTexto(`${tarjeta.textContent} ${tarjeta.dataset.keywords || ""}`)
+    }));
 
-const validateForm = (form) => {
-    const isValid = form.checkValidity();
-    form.classList.add("was-validated");
-    return isValid;
-};
-
-const filterJobs = (searchTerm) => {
-    const normalizedTerm = normalizeText(searchTerm);
-    const jobCards = [...document.querySelectorAll("[data-job-card]")];
-    const emptyState = document.querySelector("#job-empty-state");
-    const resultsCount = document.querySelector("#search-results-count");
-    let visibleJobs = 0;
-
-    jobCards.forEach((jobCard) => {
-        const keywords = normalizeText(jobCard.dataset.keywords || "");
-        const isVisible = !normalizedTerm || keywords.includes(normalizedTerm);
-        jobCard.classList.toggle("d-none", !isVisible);
-
-        if (isVisible) {
-            visibleJobs += 1;
-        }
-    });
-
-    emptyState?.classList.toggle("d-none", visibleJobs > 0);
-
-    if (resultsCount) {
-        if (!normalizedTerm) {
-            resultsCount.textContent = "";
-        } else if (visibleJobs === 1) {
-            resultsCount.textContent = `Encontramos 1 oportunidad para “${searchTerm.trim()}”.`;
-        } else {
-            resultsCount.textContent = `Encontramos ${visibleJobs} oportunidades para “${searchTerm.trim()}”.`;
-        }
+    function mostrarError(invalido) {
+        campo.classList.toggle("is-invalid", invalido);
+        campo.setAttribute("aria-invalid", String(invalido));
+        if (invalido) campo.setAttribute("aria-describedby", error.id);
+        else campo.removeAttribute("aria-describedby");
+        error.hidden = !invalido;
+        error.classList.toggle("d-block", invalido);
     }
-};
 
-const initializeJobSearch = () => {
-    const searchForm = document.querySelector("#job-search-form");
-    const searchInput = document.querySelector("#job-search-input");
-    const clearSearchButton = document.querySelector("#clear-search-button");
-    const categoryLinks = document.querySelectorAll("[data-search-term]");
-    const resultsSection = document.querySelector("#oportunidades-destacadas");
+    function filtrar(consulta) {
+        const texto = normalizarTexto(consulta);
+        const palabras = texto ? texto.split(/\s+/) : [];
+        let cantidad = 0;
 
-    searchForm?.addEventListener("submit", (event) => {
-        event.preventDefault();
+        for (const { elemento, texto: contenido } of tarjetas) {
+            const coincide = palabras.every((palabra) => contenido.includes(palabra));
+            elemento.hidden = !coincide;
+            if (coincide) cantidad += 1;
+        }
 
-        if (!validateForm(searchForm) || !searchInput) {
+        estadoVacio.hidden = cantidad > 0;
+        restablecer.hidden = !texto;
+        resultados.textContent = !texto ? "" : cantidad === 1 ?
+            `1 ejemplo para «${consulta}».` : `${cantidad} ejemplos para «${consulta}».`;
+        titulo.focus({ preventScroll: true });
+        titulo.scrollIntoView({ block: "start" });
+    }
+
+    formulario.addEventListener("submit", (evento) => {
+        evento.preventDefault();
+        const consulta = campo.value.trim();
+        const invalido = !normalizarTexto(consulta);
+        mostrarError(invalido);
+        if (invalido) {
+            campo.focus();
             return;
         }
-
-        filterJobs(searchInput.value);
-        resultsSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+        filtrar(consulta);
     });
 
-    clearSearchButton?.addEventListener("click", () => {
-        if (searchInput) {
-            searchInput.value = "";
-        }
+    campo.addEventListener("input", () => mostrarError(false));
 
-        searchForm?.classList.remove("was-validated");
-        filterJobs("");
+    restablecer.addEventListener("click", () => {
+        campo.value = "";
+        mostrarError(false);
+        filtrar("");
     });
 
-    categoryLinks.forEach((categoryLink) => {
-        categoryLink.addEventListener("click", () => {
-            const searchTerm = categoryLink.dataset.searchTerm || "";
+    document.querySelectorAll("[data-search-term]").forEach((enlace) => {
+        enlace.addEventListener("click", (evento) => {
+            if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+            evento.preventDefault();
+            campo.value = enlace.dataset.searchTerm || "";
+            mostrarError(false);
+            filtrar(campo.value);
+        });
+    });
+}
 
-            if (searchInput) {
-                searchInput.value = searchTerm;
+function iniciarMenuPublico() {
+    const menu = document.getElementById("main-navbar");
+    menu?.querySelectorAll("a[href*='/#']").forEach((enlace) => {
+        enlace.addEventListener("click", () => {
+            if (menu.classList.contains("show")) {
+                window.bootstrap?.Collapse.getOrCreateInstance(menu, { toggle: false }).hide();
             }
-
-            filterJobs(searchTerm);
         });
     });
-};
-
-const initializeNewsletter = () => {
-    const newsletterForm = document.querySelector("#newsletter-form");
-    const newsletterStatus = document.querySelector("#newsletter-status");
-
-    newsletterForm?.addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        if (!newsletterForm.checkValidity()) {
-            setFormStatus(newsletterStatus, "Ingresa un correo electrónico válido.", true);
-            return;
-        }
-
-        setFormStatus(newsletterStatus, "La suscripción aún no está disponible. No se ha registrado tu correo.");
-    });
-};
-
-const initializeSavedJobs = () => {
-    const saveButtons = document.querySelectorAll(".save-job-button");
-
-    saveButtons.forEach((saveButton) => {
-        saveButton.addEventListener("click", () => {
-            const icon = saveButton.querySelector("i");
-            const isSaved = saveButton.classList.toggle("is-saved");
-
-            icon?.classList.toggle("bi-bookmark", !isSaved);
-            icon?.classList.toggle("bi-bookmark-fill", isSaved);
-            saveButton.setAttribute("aria-pressed", String(isSaved));
-        });
-    });
-};
-
-const initializeResponsiveMenu = () => {
-    const navbarElement = document.querySelector("#main-navbar");
-    const navLinks = navbarElement?.querySelectorAll("a[href^='#'], a[href*='/#']") || [];
-
-    navLinks.forEach((navLink) => {
-        navLink.addEventListener("click", () => {
-            if (!navbarElement?.classList.contains("show") || typeof bootstrap === "undefined") {
-                return;
-            }
-
-            bootstrap.Collapse.getOrCreateInstance(navbarElement).hide();
-        });
-    });
-};
-
-const setCurrentYear = () => {
-    const currentYear = document.querySelector("#current-year");
-
-    if (currentYear) {
-        currentYear.textContent = String(new Date().getFullYear());
-    }
-};
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-    initializeJobSearch();
-    initializeNewsletter();
-    initializeSavedJobs();
-    initializeResponsiveMenu();
-    setCurrentYear();
+    iniciarBusqueda();
+    iniciarMenuPublico();
+    const anio = document.getElementById("current-year");
+    if (anio) anio.textContent = String(new Date().getFullYear());
 });

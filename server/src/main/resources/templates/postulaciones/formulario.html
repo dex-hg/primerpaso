@@ -17,6 +17,18 @@
                     <p>Cuéntales quién eres, por qué te interesa la vacante y qué puedes aportar.</p>
                     <label class="form-label" for="carta-presentacion">Carta de presentación <span class="text-danger" aria-hidden="true">*</span></label>
                     <textarea class="form-control" id="carta-presentacion" name="cartaPresentacion" rows="12" required maxlength="12000" placeholder="Hola, equipo de selección:&#10;&#10;Me presento y les cuento por qué me interesa esta oportunidad..."></textarea>
+                    <div class="curriculo-carga">
+                        <label class="form-label" for="curriculo-guardado">Usar un CV anterior</label>
+                        <select class="form-select" id="curriculo-guardado" aria-describedby="curriculo-ayuda"><option value="">Sin CV anterior</option></select>
+                        <div class="postulacion-acciones" id="curriculo-gestion" hidden>
+                            <a class="btn btn-soft" id="curriculo-descargar" download="CV.pdf">Consultar copia PDF</a>
+                            <button class="btn btn-soft" id="curriculo-eliminar" type="button" hidden>Eliminar CV sin enviar</button>
+                        </div>
+                        <p id="curriculo-biblioteca-estado" class="postulacion-aviso" role="status" aria-live="polite"></p>
+                        <label class="form-label" for="archivo-curriculo">Currículum en PDF <span class="text-body-secondary">(opcional)</span></label>
+                        <input class="form-control" id="archivo-curriculo" name="archivoCurriculo" type="file" accept=".pdf,application/pdf" aria-describedby="curriculo-ayuda">
+                        <p id="curriculo-ayuda" class="postulacion-aviso">Puedes usar un CV anterior o subir uno nuevo: máximo 2 MiB y 5 páginas, sin contraseña. La empresa verá una copia visual del CV que envíes; los enlaces y elementos interactivos se eliminan por seguridad. Comprueba que el texto sea legible. Los CVs enviados se conservan con sus postulaciones; las cargas sin enviar caducan a las 24 horas.</p>
+                    </div>
                     <p class="postulacion-aviso">Compartiremos tu nombre, correo, contacto y formación del perfil con esta empresa. Puedes revisarlos en <a class="panel-enlace" th:href="@{/cuenta}">Mi cuenta</a> antes de postular. La carta enviada se conserva y no se puede editar.</p>
                     <p id="postulacion-estado" class="panel-estado" role="status" aria-live="polite" aria-atomic="true" hidden></p>
                     <div class="postulacion-acciones"><button class="btn btn-primary-custom" type="submit">Enviar postulación</button><a class="btn btn-soft" th:href="@{/panel/postulante/postulaciones}">Mis postulaciones</a></div>

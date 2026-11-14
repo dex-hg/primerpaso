@@ -24,7 +24,13 @@
                 </section>
                 <div class="postulacion-lista">
                     <article class="panel-tarjeta postulacion-tarjeta" th:each="postulacion : ${paginaPostulaciones.postulaciones}">
-                        <div><span class="panel-tipo" th:text="${postulacion.nombreEstado()}"></span><h2 th:text="${esEmpresa ? postulacion.nombres + ' ' + postulacion.apellidos : postulacion.tituloVacante}"></h2><p th:text="${esEmpresa ? postulacion.tituloVacante : postulacion.nombreEmpresa}"></p><p class="postulacion-fecha" th:text="${'Enviada el ' + formatoFecha.format(postulacion.fechaEnvio) + ' (Lima)'}"></p></div>
+                        <div>
+                            <span class="panel-tipo postulacion-estado" th:attr="data-estado=${postulacion.estado}"
+                                  th:text="${postulacion.nombreEstado()}"></span>
+                            <h2 th:text="${esEmpresa ? postulacion.nombres + ' ' + postulacion.apellidos : postulacion.tituloVacante}"></h2>
+                            <p th:text="${esEmpresa ? postulacion.tituloVacante : postulacion.nombreEmpresa}"></p>
+                            <p class="postulacion-fecha" th:text="${'Enviada el ' + formatoFecha.format(postulacion.fechaEnvio) + ' (Lima)'}"></p>
+                        </div>
                         <a class="btn btn-soft" th:href="@{${rutaPostulaciones + '/' + postulacion.id}}">Ver postulación</a>
                     </article>
                 </div>
