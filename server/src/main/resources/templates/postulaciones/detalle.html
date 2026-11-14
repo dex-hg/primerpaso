@@ -9,7 +9,14 @@
             <div th:replace="~{postulaciones/fragmentos :: estadoSesion}"></div>
             <div id="panel-contenido" class="postulacion-contenido">
                 <a class="panel-enlace panel-enlace-volver" th:href="@{${rutaPostulaciones}}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Volver a postulaciones</a>
-                <div class="panel-bienvenida"><div><span class="panel-etiqueta" th:text="${detalle.postulacion.nombreEstado()}"></span><h1 id="pagina-titulo" th:text="${detalle.postulacion.tituloVacante}"></h1><p th:text="${detalle.postulacion.nombreEmpresa}"></p></div></div>
+                <div class="panel-bienvenida">
+                    <div>
+                        <span class="panel-tipo postulacion-estado" th:attr="data-estado=${detalle.postulacion.estado}"
+                              th:text="${detalle.postulacion.nombreEstado()}"></span>
+                        <h1 id="pagina-titulo" th:text="${detalle.postulacion.tituloVacante}"></h1>
+                        <p th:text="${detalle.postulacion.nombreEmpresa}"></p>
+                    </div>
+                </div>
                 <div class="postulacion-columnas">
                     <article class="panel-tarjeta">
                         <h2 th:text="${detalle.postulacion.nombres + ' ' + detalle.postulacion.apellidos}"></h2>
@@ -31,6 +38,7 @@
                         <h3 th:unless="${#lists.isEmpty(detalle.perfil.habilidades)}">Habilidades</h3><ul class="postulacion-habilidades"><li th:each="habilidad : ${detalle.perfil.habilidades}" th:text="${habilidad}"></li></ul>
                     </aside>
                 </div>
+                <section th:replace="~{curriculos/visor :: visor}"></section>
                 <section class="panel-tarjeta" aria-labelledby="seguimiento-titulo">
                     <h2 id="seguimiento-titulo">Seguimiento de la postulación</h2>
                     <p>Estado: <strong th:text="${detalle.postulacion.nombreEstado()}"></strong>. <span th:text="${'Última actualización: ' + formatoFecha.format(detalle.postulacion.version) + ' (Lima).'}"></span></p>

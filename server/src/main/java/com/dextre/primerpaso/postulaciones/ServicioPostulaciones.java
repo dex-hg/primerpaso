@@ -13,6 +13,7 @@ import com.dextre.primerpaso.postulaciones.DatosPostulaciones.PaginaPostulacione
 import com.dextre.primerpaso.postulaciones.DatosPostulaciones.SolicitudEstado;
 import com.dextre.primerpaso.postulaciones.DatosPostulaciones.SolicitudPostulacion;
 import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
+import com.dextre.primerpaso.curriculos.ServicioCurriculos;
 import com.dextre.primerpaso.vacantes.RepositorioVacantes;
 
 @Service
@@ -24,10 +25,13 @@ public class ServicioPostulaciones {
     private static final Set<String> ESTADOS_EMPRESA = Set.of("en_revision", "seleccionada", "descartada");
     private final RepositorioPostulaciones repositorio;
     private final RepositorioVacantes vacantes;
+    private final ServicioCurriculos curriculos;
 
-    public ServicioPostulaciones(RepositorioPostulaciones repositorio, RepositorioVacantes vacantes) {
+    public ServicioPostulaciones(RepositorioPostulaciones repositorio, RepositorioVacantes vacantes,
+            ServicioCurriculos curriculos) {
         this.repositorio = repositorio;
         this.vacantes = vacantes;
+        this.curriculos = curriculos;
     }
 
     @Transactional
@@ -35,7 +39,7 @@ public class ServicioPostulaciones {
         exigirPostulante(usuario, true);
         if (datos == null || datos.idVacante() == null || datos.idVacante() <= 0
                 || datos.cartaPresentacion() == null || datos.cartaPresentacion().isBlank()
-                || datos.cartaPresentacion().length() > 12000
+                || datos.cartaPresentacion().length() > 12000 || (datos.idCurriculo() != null && datos.idCurriculo() <= 0)
                 || datos.cartaPresentacion().codePoints().anyMatch(caracter -> Character.isISOControl(caracter)
                     && caracter != '\n' && caracter != '\r' && caracter != '\t')) {
             throw regla(HttpStatus.BAD_REQUEST, "Escribe tu carta de presentación sin superar los 12 000 caracteres y elige una vacante válida.");
@@ -49,6 +53,7 @@ public class ServicioPostulaciones {
         long idPostulacion = repositorio.crear(usuario.idUsuario(), datos.idVacante(), datos.cartaPresentacion())
                 .orElseThrow(() -> regla(HttpStatus.CONFLICT,
                         "Ya postulaste o la vacante dejó de estar disponible. Revisa Mis postulaciones antes de reintentar."));
+        if (datos.idCurriculo() != null) curriculos.enlazar(usuario, idPostulacion, datos.idCurriculo());
         return obtenerDetalle(usuario, idPostulacion, false);
     }
 

@@ -109,7 +109,7 @@ public class RepositorioPostulaciones {
             return Optional.empty();
         }
         String consulta = COLUMNAS + """
-                , a.cover_letter_application, u.email_user, c.phone_candidate, c.city_candidate,
+                , a.cover_letter_application, a.resume_id_application, u.email_user, c.phone_candidate, c.city_candidate,
                 c.institution_candidate, r.name_career, c.academic_status_candidate,
                 c.current_term_candidate, c.graduation_year_candidate, c.id_candidate,
                 EXISTS (SELECT 1 FROM ofertas_contratacion o WHERE o.id_postulacion = a.id_application
@@ -127,7 +127,8 @@ public class RepositorioPostulaciones {
                     resultado.getObject("current_term_candidate", Integer.class),
                     resultado.getObject("graduation_year_candidate", Integer.class), habilidades);
             return new Detalle(mapearResumen(resultado), resultado.getString("cover_letter_application"), perfil,
-                    resultado.getBoolean("oferta_activa"), resultado.getBoolean("proceso_finalizado"));
+                    resultado.getBoolean("oferta_activa"), resultado.getBoolean("proceso_finalizado"),
+                    resultado.getObject("resume_id_application", Long.class));
         }, parametros.toArray()).stream().findFirst();
     }
 

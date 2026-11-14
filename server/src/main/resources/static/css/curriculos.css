@@ -1,0 +1,80 @@
+.curriculo-carga {
+    margin-top: 1.5rem;
+    min-width: 0;
+}
+
+.curriculo-visor {
+    min-width: 0;
+}
+
+.curriculo-herramientas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    margin-block: 1rem;
+}
+
+.curriculo-zoom {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.curriculo-zoom select {
+    width: auto;
+    max-width: 100%;
+}
+
+.curriculo-pagina {
+    width: 100%;
+    min-width: 0;
+    max-height: 75vh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-tertiary-bg);
+    scrollbar-gutter: stable;
+}
+
+.curriculo-pagina img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-inline: auto;
+    background: white;
+}
+
+.curriculo-pagina img[hidden] {
+    display: none;
+}
+
+.curriculo-pagina.curriculo-ampliado img {
+    width: max(100%, 70rem);
+    max-width: none;
+}
+
+.curriculo-texto {
+    margin-top: 1rem;
+}
+
+.curriculo-texto summary {
+    cursor: pointer;
+    padding-block: .5rem;
+}
+
+.curriculo-texto pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+}
+
+@media (max-width: 575.98px) {
+    .curriculo-herramientas .btn {
+        min-height: 2.75rem;
+    }
+
+    .curriculo-zoom {
+        flex-basis: 100%;
+    }
+}

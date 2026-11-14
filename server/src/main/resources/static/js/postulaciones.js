@@ -8,9 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const panel = document.getElementById("panel");
     const estado = document.getElementById("postulacion-estado");
     const carta = formulario.elements.namedItem("cartaPresentacion");
+    const archivoCurriculo = document.getElementById("archivo-curriculo");
+    const curriculoGuardado = document.getElementById("curriculo-guardado");
     const controles = [...formulario.querySelectorAll("input, textarea, select, button")];
     const boton = formulario.querySelector('button[type="submit"]');
     let enProceso = false;
+    let archivoAdjunto;
+    let idCurriculo;
 
     if (!sesion || !panel || !estado || !boton) {
         controles.forEach((control) => { control.disabled = true; });
@@ -26,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const enviar = async (ruta, metodo, datos) => {
         const controlador = new AbortController();
-        const temporizador = window.setTimeout(() => controlador.abort(), 15000);
+        const temporizador = window.setTimeout(() => controlador.abort(), archivoCurriculo?.files?.length ? 30000 : 15000);
         const opciones = { credentials: "include", cache: "no-store", signal: controlador.signal,
             headers: { Accept: "application/json" } };
         try {
@@ -42,9 +46,25 @@ document.addEventListener("DOMContentLoaded", () => {
             if (seguridad.status !== 200) return { estado: seguridad.status };
             const token = (await seguridad.json()).tokenCsrf;
             if (typeof token !== "string" || token.length !== 43) return { estado: 403 };
+            const archivo = archivoCurriculo?.files?.[0];
+            if (archivo && ruta === "api/postulaciones") {
+                if (archivo !== archivoAdjunto || !idCurriculo) {
+                    sesion.mostrarEstado(estado, "Revisando y adjuntando tu CV…");
+                    const carga = await fetch(sesion.obtenerRuta("api/curriculos"), { ...opciones, method: "POST",
+                        headers: { ...opciones.headers, "Content-Type": "application/pdf", "X-CSRF-Token": token }, body: archivo });
+                    let contenidoCarga;
+                    try { contenidoCarga = await carga.json(); } catch { /* Los errores del proxy pueden no incluir JSON. */ }
+                    if (carga.status !== 201) return { estado: carga.status, contenido: contenidoCarga };
+                    if (!Number.isSafeInteger(contenidoCarga?.id) || contenidoCarga.id <= 0) throw new Error("CV no confirmado.");
+                    idCurriculo = contenidoCarga.id;
+                    archivoAdjunto = archivo;
+                }
+                datos.idCurriculo = idCurriculo;
+            }
             const respuesta = await fetch(sesion.obtenerRuta(ruta), { ...opciones, method: metodo,
                 headers: { ...opciones.headers, "Content-Type": "application/json", "X-CSRF-Token": token },
                 body: JSON.stringify(datos) });
+            if (respuesta.status === 404) { archivoAdjunto = undefined; idCurriculo = undefined; }
             let contenido = null;
             try { contenido = await respuesta.json(); } catch { /* Conserva el texto del formulario ante respuestas vacías. */ }
             return { estado: respuesta.status, contenido };
@@ -57,6 +77,12 @@ document.addEventListener("DOMContentLoaded", () => {
         evento.preventDefault();
         if (enProceso) return;
         if (carta) carta.setCustomValidity(carta.value.trim() ? "" : "Escribe tu carta de presentación.");
+        const archivo = archivoCurriculo?.files?.[0];
+        if (archivo && (!/\.pdf$/i.test(archivo.name) || archivo.size <= 0 || archivo.size > 2 * 1024 * 1024)) {
+            sesion.mostrarEstado(estado, "Adjunta un PDF no vacío de hasta 2 MiB.", true);
+            archivoCurriculo.focus();
+            return;
+        }
         if (!formulario.reportValidity()) return;
         const esPostulacion = Boolean(carta);
         const identificador = esPostulacion ? formulario.dataset.idVacante : formulario.dataset.idPostulacion;
@@ -66,6 +92,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const datos = esPostulacion ? { idVacante: identificador, cartaPresentacion: carta.value.trim() } :
             { estado: formulario.elements.namedItem("estado").value, version: formulario.dataset.version };
+        if (esPostulacion && !archivo && curriculoGuardado?.value) {
+            const elegido = Number(curriculoGuardado.value);
+            if (!Number.isSafeInteger(elegido) || elegido <= 0) return;
+            datos.idCurriculo = elegido;
+        }
         const deshabilitados = controles.map((control) => control.disabled);
         const textoBoton = boton.textContent;
         enProceso = true;

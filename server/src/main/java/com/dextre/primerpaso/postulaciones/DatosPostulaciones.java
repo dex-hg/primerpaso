@@ -15,7 +15,11 @@ public final class DatosPostulaciones {
     }
 
     public record SolicitudPostulacion(@NotNull @Positive Long idVacante,
-            @NotBlank @Size(max = 12000) String cartaPresentacion) {
+            @NotBlank @Size(max = 12000) String cartaPresentacion, @Positive Long idCurriculo) {
+        public SolicitudPostulacion(Long idVacante, String cartaPresentacion) {
+            this(idVacante, cartaPresentacion, null);
+        }
+
         public SolicitudPostulacion {
             cartaPresentacion = cartaPresentacion == null ? null : cartaPresentacion.strip();
         }
@@ -59,7 +63,11 @@ public final class DatosPostulaciones {
     }
 
     public record Detalle(Resumen postulacion, String cartaPresentacion, Perfil perfil,
-            boolean ofertaActiva, boolean procesoFinalizado) {
+            boolean ofertaActiva, boolean procesoFinalizado, Long idCurriculo) {
+        public Detalle(Resumen postulacion, String cartaPresentacion, Perfil perfil,
+                boolean ofertaActiva, boolean procesoFinalizado) {
+            this(postulacion, cartaPresentacion, perfil, ofertaActiva, procesoFinalizado, null);
+        }
     }
 
     public record PaginaPostulaciones(List<Resumen> postulaciones, int pagina, int totalPaginas,

@@ -17,7 +17,7 @@
 <body class="panel-page" th:attr="data-ruta-base=@{/}">
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
     <div th:replace="~{fragments/header :: panelHeader('vacantes')}"></div>
-    <main class="panel-main container" id="main-content">
+    <main class="panel-main container" id="main-content" tabindex="-1">
         <section id="panel" data-tipo-cuenta="empresa" aria-labelledby="panel-titulo"
                  th:attr="data-id-usuario=${usuario.idUsuario},data-id-empresa=${usuario.idEmpresa},data-rol-empresa=${usuario.rolEmpresa}">
             <div class="panel-sesion" aria-label="Estado de la sesión">
@@ -50,7 +50,7 @@
                             <div class="mb-4">
                                 <label class="form-label" for="titulo">Título de la vacante</label>
                                 <input class="form-control" id="titulo" name="titulo" type="text" required maxlength="180"
-                                       th:value="${esNueva ? '' : vacante.titulo}" placeholder="Por ejemplo: Practicante de desarrollo web">
+                                       th:value="${esNueva ? '' : vacante.titulo}" placeholder="Ej. Practicante de TI">
                                 <div class="invalid-feedback">Ingresa un título de hasta 180 caracteres.</div>
                             </div>
                             <div class="row g-4">

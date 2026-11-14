@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="visor" class="panel-tarjeta curriculo-visor" aria-labelledby="curriculo-titulo"
+         th:attr="data-ruta-curriculo=@{/api/postulaciones/{id}/curriculo(id=${detalle.postulacion.id})}">
+    <h2 id="curriculo-titulo">CV adjunto a la postulación</h2>
+    <th:block th:if="${detalle.idCurriculo != null and !(esEmpresa and detalle.postulacion.estado == 'retirada')}">
+        <p>Esta es la copia enviada con la postulación. Puedes leerla aquí, página por página.</p>
+        <button class="btn btn-primary-custom" type="button" data-abrir-curriculo aria-controls="curriculo-contenido" aria-expanded="false">Previsualizar CV</button>
+        <p class="panel-estado" data-estado-curriculo role="status" aria-live="polite" hidden></p>
+        <div id="curriculo-contenido" data-contenido-curriculo hidden>
+            <div class="curriculo-herramientas" aria-label="Controles del CV">
+                <button class="btn btn-soft" type="button" data-pagina-anterior aria-label="Página anterior del CV" disabled>Anterior</button>
+                <span data-contador-paginas aria-live="polite"></span>
+                <button class="btn btn-soft" type="button" data-pagina-siguiente aria-label="Página siguiente del CV" disabled>Siguiente</button>
+                <label class="curriculo-zoom">Tamaño <select class="form-select" data-zoom-curriculo aria-label="Tamaño de la página del CV"><option value="ajustar">Ajustar al ancho</option><option value="ampliar">Ampliar</option></select></label>
+                <a class="btn btn-soft" th:href="@{/api/postulaciones/{id}/curriculo/pdf(id=${detalle.postulacion.id})}" download="CV.pdf">Descargar copia PDF</a>
+                <button class="btn btn-soft" type="button" data-cerrar-curriculo>Ocultar CV</button>
+            </div>
+            <div class="curriculo-pagina" tabindex="0" aria-label="Página del CV; puedes desplazarte si está ampliada">
+                <img data-imagen-curriculo alt="Página del CV" decoding="async" hidden>
+            </div>
+            <details class="curriculo-texto"><summary>Leer el texto extraído del CV</summary><p>La extracción puede variar según el diseño del PDF. Comprueba también la página.</p><pre data-texto-curriculo></pre></details>
+        </div>
+        <noscript><p>Activa JavaScript para previsualizar el CV o <a th:href="@{/api/postulaciones/{id}/curriculo/pdf(id=${detalle.postulacion.id})}">descarga la copia PDF</a>.</p></noscript>
+    </th:block>
+    <p th:if="${detalle.idCurriculo == null}">Esta postulación se envió sin un CV adjunto.</p>
+    <p th:if="${detalle.idCurriculo != null and esEmpresa and detalle.postulacion.estado == 'retirada'}">El postulante retiró su postulación. El CV ya no está disponible para la empresa.</p>
+</section>
+</body>
+</html>

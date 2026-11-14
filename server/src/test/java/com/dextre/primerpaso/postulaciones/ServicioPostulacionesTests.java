@@ -29,6 +29,7 @@ import com.dextre.primerpaso.postulaciones.DatosPostulaciones.SolicitudEstado;
 import com.dextre.primerpaso.postulaciones.DatosPostulaciones.SolicitudPostulacion;
 import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
 import com.dextre.primerpaso.vacantes.RepositorioVacantes;
+import com.dextre.primerpaso.curriculos.ServicioCurriculos;
 
 class ServicioPostulacionesTests {
 
@@ -40,12 +41,14 @@ class ServicioPostulacionesTests {
     private RepositorioPostulaciones repositorio;
     private RepositorioVacantes vacantes;
     private ServicioPostulaciones servicio;
+    private ServicioCurriculos curriculos;
 
     @BeforeEach
     void preparar() {
         repositorio = mock(RepositorioPostulaciones.class);
         vacantes = mock(RepositorioVacantes.class);
-        servicio = new ServicioPostulaciones(repositorio, vacantes);
+        curriculos = mock(ServicioCurriculos.class);
+        servicio = new ServicioPostulaciones(repositorio, vacantes, curriculos);
         when(repositorio.postulanteActivo(7, true)).thenReturn(true);
         when(repositorio.postulanteActivo(7, false)).thenReturn(true);
         when(vacantes.membresiaActiva(8, 9, true)).thenReturn(true);
@@ -63,6 +66,12 @@ class ServicioPostulacionesTests {
         assertThat(resultado.postulacion().id()).isEqualTo(15);
         verify(repositorio).crear(7, 12, "Hola\nMe interesa esta vacante.");
         verify(repositorio).postulanteActivo(7, true);
+    }
+
+    @Test
+    void adjuntaElCurriculoDentroDeLaTransaccionDeLaPostulacion() {
+        servicio.postular(POSTULANTE, new SolicitudPostulacion(12L, "Hola\nMe interesa esta vacante.", 41L));
+        verify(curriculos).enlazar(POSTULANTE, 15, 41);
     }
 
     @ParameterizedTest

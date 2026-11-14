@@ -23,7 +23,7 @@ class FiltroCabecerasSeguridad extends OncePerRequestFilter {
     private static final String POLITICA = "default-src 'self'; "
             + "script-src 'self' " + BOOTSTRAP + "js/bootstrap.bundle.min.js; "
             + "style-src 'self' " + BOOTSTRAP + "css/bootstrap.min.css " + ICONOS + "bootstrap-icons.min.css; "
-            + "font-src 'self' " + ICONOS + "fonts/; img-src 'self' data:; connect-src 'self'; "
+            + "font-src 'self' " + ICONOS + "fonts/; img-src 'self' data: blob:; connect-src 'self'; "
             + "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
     private final boolean hsts;
 
