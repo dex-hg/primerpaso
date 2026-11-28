@@ -40,7 +40,7 @@ $conexionAdmin = @('-h', $servidorSupabase, '-p', '5432', '-U', $usuarioAdminSup
 & $psql -X @conexionAdmin -f .\db\supabase\01_inicializar.sql
 ```
 
-Ejecuta [01_inicializar.sql](01_inicializar.sql) con `psql`, que resuelve el archivo incluido mediante `\ir`. El esquema base ya incluye las migraciones V001 a V005. El instalador se detiene si detecta una instalación previa. Si falla, revisa el error antes de continuar: puede haber creado el esquema privado aunque no haya habilitado el acceso.
+Ejecuta [01_inicializar.sql](01_inicializar.sql) con `psql`, que resuelve el archivo incluido mediante `\ir`. El esquema base ya incluye las migraciones V001 a V007. El instalador se detiene si detecta una instalación previa. Si falla, revisa el error antes de continuar: puede haber creado el esquema privado aunque no haya habilitado el acceso.
 
 Abre la consola de PostgreSQL y asigna al usuario de Spring una contraseña aleatoria, distinta de la de administración:
 
@@ -81,10 +81,12 @@ Si tu instalación ya usa el esquema privado y el rol `primerpaso_app`, ejecuta 
 ```powershell
 & $psql -X @conexionAdmin -f .\db\supabase\04_limites_inicio_sesion.sql
 & $psql -X @conexionAdmin -f .\db\supabase\05_curriculos_pdf.sql
+& $psql -X @conexionAdmin -f .\db\supabase\06_identidades_google.sql
+& $psql -X @conexionAdmin -f .\db\supabase\07_registro_google.sql
 & $psql -X @conexionAdmin -f .\db\supabase\02_verificar.sql
 ```
 
-V004 añade la tabla de límites y sus permisos. V005 añade los PDF reconstruidos, las páginas de vista previa y sus permisos. Ambas conservan las cuentas y los datos de contratación. Los CVs se guardan en el esquema privado mediante JDBC; esta función no requiere habilitar Data API, crear buckets ni entregar claves de servicio al navegador.
+V004 añade la tabla de límites y sus permisos. V005 añade los PDF reconstruidos, las páginas de vista previa y sus permisos. V006 guarda el vínculo entre la cuenta de PrimerPaso y el identificador de Google. V007 permite crear cuentas que acceden con su identidad de Google. El servidor accede a los vínculos y a los CVs mediante JDBC en el esquema privado.
 
 ## 3. Opcional: conserva datos existentes
 
