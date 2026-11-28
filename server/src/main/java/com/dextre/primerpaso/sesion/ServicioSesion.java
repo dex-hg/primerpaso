@@ -2,10 +2,13 @@ package com.dextre.primerpaso.sesion;
 
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.dextre.primerpaso.registro.CodificadorContrasena;
+import com.dextre.primerpaso.sesion.AutenticacionGoogle.IdentidadGoogle;
 import com.dextre.primerpaso.sesion.DatosSesion.SolicitudInicioSesion;
 import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
 import com.dextre.primerpaso.sesion.RepositorioSesion.CredencialesUsuario;
@@ -25,13 +28,47 @@ public class ServicioSesion {
     }
 
     @Transactional(readOnly = true)
+    public UsuarioSesion iniciarSesionGoogle(String identificador, String tipoCuenta) {
+        if (!tipoCuentaValido(tipoCuenta)) {
+            throw accesoGoogleInvalido();
+        }
+        long idUsuario = repositorio.buscarUsuarioPorGoogle(identificador).orElseThrow(() ->
+                new AccesoNoAutorizadoException(
+                        "Esta cuenta de Google aún no está vinculada. Regístrate con Google o vincúlala desde Mi cuenta."));
+        var cuenta = repositorio.buscarUsuarioPorId(idUsuario)
+                .filter(datos -> "activo".equals(datos.estado())).orElseThrow(this::accesoGoogleInvalido);
+        try {
+            return consultarPerfil(idUsuario, cuenta.correo(), tipoCuenta, null);
+        } catch (AccesoNoAutorizadoException excepcion) {
+            throw accesoGoogleInvalido();
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public boolean tieneGoogleVinculado(long idUsuario) {
+        return repositorio.tieneGoogleVinculado(idUsuario);
+    }
+
+    @Transactional
+    void vincularGoogle(UsuarioSesion usuario, IdentidadGoogle identidad) {
+        if (!usuario.correo().equals(identidad.correo())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Selecciona una cuenta de Google que use el mismo correo que tu cuenta de PrimerPaso.");
+        }
+        if (!repositorio.vincularGoogle(usuario.idUsuario(), usuario.correo(), identidad.identificador())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "No se pudo vincular esta cuenta de Google. Comprueba el estado del vínculo en Mi cuenta.");
+        }
+    }
+
+    @Transactional(readOnly = true)
     public UsuarioSesion iniciarSesion(SolicitudInicioSesion solicitud) {
         validarSolicitud(solicitud);
         CredencialesUsuario credenciales = repositorio.buscarCredencialesPorCorreo(solicitud.correo())
                 .orElse(null);
-        String hash = credenciales == null ? hashFicticio : credenciales.contrasenaCodificada();
-        boolean contrasenaValida = codificador.verificar(solicitud.contrasena(), hash);
-        if (!contrasenaValida || credenciales == null || !"activo".equals(credenciales.estado())) {
+        String hash = credenciales == null ? null : credenciales.contrasenaCodificada();
+        boolean contrasenaValida = codificador.verificar(solicitud.contrasena(), hash == null ? hashFicticio : hash);
+        if (!contrasenaValida || hash == null || !"activo".equals(credenciales.estado())) {
             throw accesoInvalido();
         }
         return consultarPerfil(credenciales.idUsuario(), credenciales.correo(), solicitud.tipoCuenta(), null);
@@ -79,5 +116,9 @@ public class ServicioSesion {
 
     private AccesoNoAutorizadoException accesoInvalido() {
         return new AccesoNoAutorizadoException(MENSAJE_ACCESO_INVALIDO);
+    }
+
+    private AccesoNoAutorizadoException accesoGoogleInvalido() {
+        return new AccesoNoAutorizadoException("El acceso con Google no está disponible para el tipo de cuenta elegido.");
     }
 }

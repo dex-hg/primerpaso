@@ -76,6 +76,7 @@ class LimiteSolicitudes {
 
     enum Operacion {
         INICIO_SESION(25, 900, 90),
+        INICIO_GOOGLE(25, 900, 90),
         REGISTRO(6, 900, 30),
         TOKEN_CSRF(60, 60, 300),
         SUBIDA_CV(5, 900, 40),
