@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.servlet.HandlerMapping;
 
 import com.dextre.primerpaso.registro.DisponibilidadRegistro;
+import com.dextre.primerpaso.seguridad.FiltroCabecerasSeguridad;
 import com.dextre.primerpaso.sesion.AutenticacionGoogle;
 import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
 
@@ -49,8 +50,8 @@ public class ControladorVistas {
     }
 
     @GetMapping("/iniciar-sesion")
-    public String iniciarSesion(Model modelo) {
-        modelo.addAttribute("idClienteGoogle", google.idCliente());
+    public String iniciarSesion(Model modelo, HttpServletRequest solicitud) {
+        agregarGoogle(modelo, solicitud);
         return "iniciar-sesion";
     }
 
@@ -62,27 +63,29 @@ public class ControladorVistas {
     }
 
     @GetMapping("/registro-postulante")
-    public String registroPostulante(Model modelo) {
-        return mostrarRegistro(modelo, disponibilidad.permitePostulantes(), "registro-postulante");
+    public String registroPostulante(Model modelo, HttpServletRequest solicitud) {
+        return mostrarRegistro(modelo, solicitud, disponibilidad.permitePostulantes(), "registro-postulante");
     }
 
     @GetMapping("/registro-empresa")
-    public String registroEmpresa(Model modelo) {
-        return mostrarRegistro(modelo, disponibilidad.permiteEmpresas(), "registro-empresa");
+    public String registroEmpresa(Model modelo, HttpServletRequest solicitud) {
+        return mostrarRegistro(modelo, solicitud, disponibilidad.permiteEmpresas(), "registro-empresa");
     }
 
-    private String mostrarRegistro(Model modelo, boolean habilitado, String plantilla) {
+    private String mostrarRegistro(Model modelo, HttpServletRequest solicitud, boolean habilitado, String plantilla) {
         if (!habilitado) {
             return "redirect:/registro";
         }
-        modelo.addAttribute("idClienteGoogle", google.idCliente());
+        agregarGoogle(modelo, solicitud);
         return plantilla;
     }
+
     @GetMapping("/cuenta")
-    public String cuenta(@RequestAttribute("usuarioSesion") UsuarioSesion usuario, Model modelo) {
+    public String cuenta(@RequestAttribute("usuarioSesion") UsuarioSesion usuario, Model modelo,
+            HttpServletRequest solicitud) {
         modelo.addAttribute("usuario", usuario);
         modelo.addAttribute("anioActual", Year.now(ZoneId.of("America/Lima")).getValue());
-        modelo.addAttribute("idClienteGoogle", google.idCliente());
+        agregarGoogle(modelo, solicitud);
         return "cuenta";
     }
 
@@ -96,6 +99,12 @@ public class ControladorVistas {
     public String redirigirRutaAnterior(HttpServletRequest solicitud) {
         String ruta = (String) solicitud.getAttribute(HandlerMapping.PATH_WITHIN_HANDLER_MAPPING_ATTRIBUTE);
         return "redirect:" + RUTAS_ANTERIORES.get(ruta);
+    }
+
+    private void agregarGoogle(Model modelo, HttpServletRequest solicitud) {
+        modelo.addAttribute("idClienteGoogle", google.idCliente());
+        String nombreNonce = FiltroCabecerasSeguridad.ATRIBUTO_NONCE_ESTILOS_GOOGLE;
+        modelo.addAttribute(nombreNonce, solicitud.getAttribute(nombreNonce));
     }
 
     public record CategoriaInicio(String nombre, String icono, String termino) {

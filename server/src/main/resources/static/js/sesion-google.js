@@ -1,10 +1,14 @@
 "use strict";
 
 (() => {
+    const nonceEstilos = document.currentScript?.nonce;
+
     const cargarBiblioteca = async () => {
         if (!window.google?.accounts?.id) {
             await new Promise((resolver, rechazar) => {
                 const recurso = document.createElement("script");
+                // Google copia este nonce al bloque de estilos de su botón.
+                if (nonceEstilos) recurso.nonce = nonceEstilos;
                 const temporizador = window.setTimeout(() => {
                     recurso.remove();
                     rechazar();

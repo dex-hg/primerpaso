@@ -146,6 +146,7 @@
     <script th:src="@{/js/sesion.js}"></script>
     <script th:src="@{/js/panel.js}"></script>
     <script th:src="@{/js/cuenta.js}"></script>
-    <script th:if="${!#strings.isEmpty(idClienteGoogle)}" th:src="@{/js/sesion-google.js}" defer></script>
+    <script th:if="${!#strings.isEmpty(idClienteGoogle)}" th:src="@{/js/sesion-google.js}"
+            th:attr="nonce=${nonceEstilosGoogle}" defer></script>
 </body>
 </html>

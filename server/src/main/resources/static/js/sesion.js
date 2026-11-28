@@ -99,7 +99,7 @@
 
     const iniciarAcceso = (formulario) => {
         const estado = formulario.querySelector(".auth-form-status");
-        const controles = [...formulario.querySelectorAll("input, button")];
+        const controles = [...formulario.elements];
         const deshabilitados = controles.map((control) => control.disabled);
         const correo = formulario.elements.namedItem("login-email");
         const contrasena = formulario.elements.namedItem("login-password");

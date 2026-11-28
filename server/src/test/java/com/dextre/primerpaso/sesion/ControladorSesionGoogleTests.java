@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.HashSet;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -204,17 +206,31 @@ class ControladorSesionGoogleTests {
     @Test
     void renderizaGoogleYSusPermisosDelNavegadorEnLasVistasDeAutenticacion() throws Exception {
         Seguridad seguridad = crearSesion(POSTULANTE);
+        var noncesUsados = new HashSet<String>();
+        Pattern patronNonce = Pattern.compile("style-src [^;]*'nonce-([A-Za-z0-9+/]{24})'");
         for (String ruta : new String[] {"/iniciar-sesion", "/cuenta", "/registro-postulante", "/registro-empresa"}) {
             var respuesta = cliente.perform(get(ruta).session(seguridad.sesion())).andExpect(status().isOk())
                     .andExpect(header().string("Cross-Origin-Opener-Policy", "same-origin-allow-popups"))
+                    .andExpect(header().string("Cache-Control", "no-store"))
                     .andReturn().getResponse();
-            assertThat(respuesta.getContentAsString()).contains("data-google-id-cliente=\"prueba.apps.googleusercontent.com\"",
+            String html = respuesta.getContentAsString();
+            assertThat(html).contains("data-google-id-cliente=\"prueba.apps.googleusercontent.com\"",
                     "/js/sesion-google.js");
-            assertThat(respuesta.getHeader("Content-Security-Policy")).contains("https://accounts.google.com/gsi/client",
-                    "frame-src https://accounts.google.com/gsi/");
+            String politica = respuesta.getHeader("Content-Security-Policy");
+            assertThat(politica).contains("https://accounts.google.com/gsi/client", "frame-src https://accounts.google.com/gsi/")
+                    .doesNotContain("'unsafe-inline'");
+            var nonce = patronNonce.matcher(politica);
+            assertThat(nonce.find()).isTrue();
+            assertThat(html).contains("nonce=\"" + nonce.group(1) + "\"");
+            assertThat(noncesUsados.add(nonce.group(1))).isTrue();
+            if ("/iniciar-sesion".equals(ruta)) {
+                assertThat(html).contains("value=\"postulante\" form=\"login-form\"",
+                        "value=\"empresa\" form=\"login-form\"");
+                assertThat(html.indexOf("data-google-boton")).isLessThan(html.indexOf("id=\"login-form\""));
+            }
         }
         assertThat(cliente.perform(get("/")).andReturn().getResponse().getHeader("Content-Security-Policy"))
-                .doesNotContain("accounts.google.com");
+                .doesNotContain("accounts.google.com", "'nonce-");
     }
 
     private String verificarRegistro(Seguridad seguridad, String tipoCuenta) throws Exception {
