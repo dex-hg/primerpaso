@@ -6,7 +6,7 @@ BEGIN;
 CREATE TABLE users (
     id_user BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     email_user VARCHAR(254) NOT NULL UNIQUE,
-    password_hash_user VARCHAR(255) NOT NULL,
+    password_hash_user VARCHAR(255),
     status_user VARCHAR(12) NOT NULL DEFAULT 'activo'
         CHECK (status_user IN ('activo', 'suspendido')),
     terms_accepted_at_user TIMESTAMPTZ NOT NULL,
@@ -18,6 +18,14 @@ CREATE TABLE users (
     CONSTRAINT ck_users_password_hash_present
         CHECK (length(btrim(password_hash_user)) > 0)
 );
+
+CREATE TABLE identidades_google (
+    id_usuario BIGINT PRIMARY KEY REFERENCES users(id_user) ON DELETE CASCADE,
+    identificador_google VARCHAR(255) NOT NULL UNIQUE CHECK (identificador_google ~ '^[!-~]{1,255}$')
+);
+
+ALTER TABLE identidades_google ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON identidades_google FROM PUBLIC;
 
 CREATE TABLE careers (
     id_career BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

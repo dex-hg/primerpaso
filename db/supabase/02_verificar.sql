@@ -39,7 +39,8 @@ BEGIN
     IF (SELECT count(*) FROM pg_class WHERE relnamespace = esquema AND relkind IN ('r', 'p')) < 22
         OR to_regclass('primerpaso.limites_inicio_sesion') IS NULL
         OR to_regclass('primerpaso.archivos_curriculo') IS NULL
-        OR to_regclass('primerpaso.paginas_curriculo') IS NULL THEN
+        OR to_regclass('primerpaso.paginas_curriculo') IS NULL
+        OR to_regclass('primerpaso.identidades_google') IS NULL THEN
         RAISE EXCEPTION 'Faltan tablas del esquema base.';
     END IF;
     FOR objeto IN SELECT oid, relname, relowner, relrowsecurity, relkind FROM pg_class
@@ -85,6 +86,12 @@ BEGIN
         IF objeto.relname = 'resumes' AND NOT has_table_privilege(aplicacion.oid, objeto.oid, 'DELETE') THEN
             RAISE EXCEPTION 'Falta permiso para eliminar cargas de CV sin postulación.';
         END IF;
+        IF objeto.relname = 'identidades_google' AND (
+            NOT has_table_privilege(aplicacion.oid, objeto.oid, 'SELECT')
+            OR NOT has_table_privilege(aplicacion.oid, objeto.oid, 'INSERT')
+            OR has_any_column_privilege(aplicacion.oid, objeto.oid, 'UPDATE')) THEN
+            RAISE EXCEPTION 'Permisos inesperados para los vínculos con Google.';
+        END IF;
         IF objeto.relname = 'limites_inicio_sesion' AND NOT (
             has_table_privilege(aplicacion.oid, objeto.oid, 'SELECT')
             AND has_table_privilege(aplicacion.oid, objeto.oid, 'INSERT')
@@ -97,6 +104,11 @@ BEGIN
         OR has_column_privilege(aplicacion.oid, 'primerpaso.users', 'status_user', 'UPDATE')
         OR has_column_privilege(aplicacion.oid, 'primerpaso.company_members', 'role_company_member', 'UPDATE') THEN
         RAISE EXCEPTION 'El rol de Spring puede cambiar credenciales, estado de cuentas o roles de membresía.';
+    END IF;
+    IF NOT EXISTS (SELECT FROM information_schema.columns
+        WHERE table_schema = 'primerpaso' AND table_name = 'users'
+            AND column_name = 'password_hash_user' AND is_nullable = 'YES') THEN
+        RAISE EXCEPTION 'Aplica V007 para habilitar las cuentas registradas con Google.';
     END IF;
 END
 $$;
