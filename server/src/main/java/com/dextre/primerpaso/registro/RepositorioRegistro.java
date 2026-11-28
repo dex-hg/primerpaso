@@ -21,6 +21,13 @@ public class RepositorioRegistro {
                 """, Long.class, correo, contrasenaCodificada));
     }
 
+    public boolean crearVinculoGoogle(long idUsuario, String identificador) {
+        return plantillaJdbc.update("""
+                INSERT INTO identidades_google (id_usuario, identificador_google)
+                VALUES (?, ?) ON CONFLICT (identificador_google) DO NOTHING
+                """, idUsuario, identificador) == 1;
+    }
+
     public long resolverCarrera(String nombre) {
         return resolverCatalogo("""
                 INSERT INTO careers (name_career) VALUES (?)
