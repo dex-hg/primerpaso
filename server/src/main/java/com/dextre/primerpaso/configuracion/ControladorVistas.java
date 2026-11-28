@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.servlet.HandlerMapping;
 
 import com.dextre.primerpaso.registro.DisponibilidadRegistro;
+import com.dextre.primerpaso.sesion.AutenticacionGoogle;
 import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,9 +31,11 @@ public class ControladorVistas {
             "/html/registro-empresa.html", "/registro-empresa",
             "/html/cuenta.html", "/cuenta");
     private final DisponibilidadRegistro disponibilidad;
+    private final AutenticacionGoogle google;
 
-    public ControladorVistas(DisponibilidadRegistro disponibilidad) {
+    public ControladorVistas(DisponibilidadRegistro disponibilidad, AutenticacionGoogle google) {
         this.disponibilidad = disponibilidad;
+        this.google = google;
     }
 
     @GetMapping("/")
@@ -46,7 +49,8 @@ public class ControladorVistas {
     }
 
     @GetMapping("/iniciar-sesion")
-    public String iniciarSesion() {
+    public String iniciarSesion(Model modelo) {
+        modelo.addAttribute("idClienteGoogle", google.idCliente());
         return "iniciar-sesion";
     }
 
@@ -58,19 +62,27 @@ public class ControladorVistas {
     }
 
     @GetMapping("/registro-postulante")
-    public String registroPostulante() {
-        return disponibilidad.permitePostulantes() ? "registro-postulante" : "redirect:/registro";
+    public String registroPostulante(Model modelo) {
+        return mostrarRegistro(modelo, disponibilidad.permitePostulantes(), "registro-postulante");
     }
 
     @GetMapping("/registro-empresa")
-    public String registroEmpresa() {
-        return disponibilidad.permiteEmpresas() ? "registro-empresa" : "redirect:/registro";
+    public String registroEmpresa(Model modelo) {
+        return mostrarRegistro(modelo, disponibilidad.permiteEmpresas(), "registro-empresa");
     }
 
+    private String mostrarRegistro(Model modelo, boolean habilitado, String plantilla) {
+        if (!habilitado) {
+            return "redirect:/registro";
+        }
+        modelo.addAttribute("idClienteGoogle", google.idCliente());
+        return plantilla;
+    }
     @GetMapping("/cuenta")
     public String cuenta(@RequestAttribute("usuarioSesion") UsuarioSesion usuario, Model modelo) {
         modelo.addAttribute("usuario", usuario);
         modelo.addAttribute("anioActual", Year.now(ZoneId.of("America/Lima")).getValue());
+        modelo.addAttribute("idClienteGoogle", google.idCliente());
         return "cuenta";
     }
 

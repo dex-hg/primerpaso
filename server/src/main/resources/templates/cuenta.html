@@ -119,6 +119,21 @@
                             </section>
                             <div class="cuenta-acciones"><button class="btn btn-soft" id="cuenta-descartar" type="button">Descartar cambios</button><button class="btn btn-primary-custom" id="cuenta-guardar" type="submit">Guardar cambios <i class="bi bi-check2 ms-1" aria-hidden="true"></i></button></div>
                         </form>
+                        <section th:if="${!#strings.isEmpty(idClienteGoogle)}"
+                                 th:attr="data-google-id-cliente=${idClienteGoogle}" data-google-vinculacion
+                                 class="panel-tarjeta cuenta-seccion mt-4" aria-labelledby="google-titulo">
+                            <h2 id="google-titulo">Acceso con Google</h2>
+                            <p data-google-estado class="auth-form-status mt-2" role="status" aria-atomic="true" hidden></p>
+                            <form data-google-formulario method="post" class="mt-3" hidden>
+                                <p class="cuenta-ayuda">Confirma tu contraseña y selecciona la cuenta de Google que usa el mismo correo.</p>
+                                <label class="form-label" for="contrasena-vinculo-google">Contraseña de PrimerPaso</label>
+                                <input type="password" id="contrasena-vinculo-google" class="form-control auth-control"
+                                       autocomplete="current-password" minlength="8" maxlength="128" required>
+                                <button class="btn btn-soft mt-3" type="submit">Confirmar contraseña</button>
+                            </form>
+                            <div data-google-boton class="mt-3"></div>
+                            <button data-google-reintentar class="btn btn-soft btn-sm mt-2" type="button" hidden>Volver a cargar</button>
+                        </section>
                     </div>
                 </div>
             </div>
@@ -131,5 +146,6 @@
     <script th:src="@{/js/sesion.js}"></script>
     <script th:src="@{/js/panel.js}"></script>
     <script th:src="@{/js/cuenta.js}"></script>
+    <script th:if="${!#strings.isEmpty(idClienteGoogle)}" th:src="@{/js/sesion-google.js}" defer></script>
 </body>
 </html>

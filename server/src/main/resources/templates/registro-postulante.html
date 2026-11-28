@@ -12,7 +12,7 @@
     <link rel="stylesheet" th:href="@{/css/auth.css}">
     <th:block th:replace="~{fragments/tema :: recursos}"></th:block>
 </head>
-<body class="auth-page">
+<body class="auth-page" th:attr="data-ruta-base=@{/}">
     <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
 
     <div th:replace="~{fragments/header :: authHeader(@{/registro}, 'Cambiar tipo de cuenta', true)}"></div>
@@ -24,6 +24,7 @@
                 <h1 id="applicant-register-title">Registro de postulante</h1>
             </div>
 
+            <div th:replace="~{fragments/registro-google :: metodo}"></div>
             <ol class="registration-progress" aria-label="Progreso del registro">
                 <li class="is-active" data-step-indicator="1" aria-current="step"><span>1</span><strong>Datos</strong></li>
                 <li data-step-indicator="2"><span>2</span><strong>Estudios</strong></li>
@@ -50,12 +51,12 @@
                             <input class="form-control auth-control" id="applicant-email" name="applicant-email" type="email" autocomplete="email" maxlength="254" required>
                             <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-contrasena-registro>
                             <label class="form-label" for="applicant-password">Contraseña</label>
                             <input class="form-control auth-control" id="applicant-password" name="applicant-password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
                             <div class="invalid-feedback">Usa entre 15 y 128 caracteres.</div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" data-contrasena-registro>
                             <label class="form-label" for="applicant-password-confirmation">Confirmar contraseña</label>
                             <input class="form-control auth-control" id="applicant-password-confirmation" name="applicant-password-confirmation" type="password" autocomplete="new-password" minlength="15" maxlength="128" data-confirm-password="#applicant-password" required>
                             <div class="invalid-feedback">Las contraseñas deben coincidir.</div>
@@ -171,5 +172,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script th:src="@{/js/registro.js}"></script>
     <script th:src="@{/js/auth.js}"></script>
+    <script th:if="${!#strings.isEmpty(idClienteGoogle)}" th:src="@{/js/sesion.js}"></script>
+    <script th:if="${!#strings.isEmpty(idClienteGoogle)}" th:src="@{/js/sesion-google.js}" defer></script>
 </body>
 </html>

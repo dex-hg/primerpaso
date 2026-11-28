@@ -3,6 +3,7 @@
 (() => {
     const mensajeCredenciales = "Correo, contraseña o tipo de cuenta incorrectos.";
     let enProceso = false;
+    let comprobacionInicial = Promise.resolve();
 
     const obtenerRuta = (ruta) => {
         const base = document.body.dataset.rutaBase || "/";
@@ -25,12 +26,12 @@
         return { estado: respuesta.status, contenido };
     };
 
-    const solicitarSesion = async (metodo = "GET", datos = null) => {
+    const solicitarApi = async (ruta, metodo = "GET", datos = null, cabeceras = {}, tiempo = 15000) => {
         const controlador = new AbortController();
-        const temporizador = window.setTimeout(() => controlador.abort(), 15000);
+        const temporizador = window.setTimeout(() => controlador.abort(), tiempo);
         const opciones = {
             method: metodo,
-            headers: { Accept: "application/json" },
+            headers: { Accept: "application/json", ...cabeceras },
             credentials: "include",
             cache: "no-store",
             signal: controlador.signal
@@ -49,11 +50,14 @@
                 opciones.headers["Content-Type"] = "application/json";
                 opciones.body = JSON.stringify(datos);
             }
-            return await leerRespuesta(await fetch(`${obtenerBaseApi()}/api/sesion`, opciones));
+            return await leerRespuesta(await fetch(`${obtenerBaseApi()}${ruta}`, opciones));
         } finally {
             window.clearTimeout(temporizador);
         }
     };
+
+    const solicitarSesion = (metodo = "GET", datos = null, sufijo = "") =>
+        solicitarApi(`/api/sesion${sufijo}`, metodo, datos);
 
     const mostrarEstado = (elemento, mensaje, esError = false) => {
         if (!elemento) return;
@@ -116,7 +120,7 @@
                 if (resultado.estado === 200 && validarUsuario(resultado.contenido)) {
                     contrasena.value = "";
                     window.location.replace(obtenerRuta("panel"));
-                    return;
+                    return true;
                 }
                 mostrarEstado(estado, resultado.estado === 401 ? "" : mensajeError(resultado.estado), resultado.estado !== 401);
             } catch (error) {
@@ -162,15 +166,16 @@
         contrasena.addEventListener("input", () => contrasena.setCustomValidity(""));
         window.addEventListener("pagehide", () => { contrasena.value = ""; });
         window.addEventListener("pageshow", (evento) => { if (evento.persisted) comprobarSesion(); });
-        comprobarSesion();
+        return comprobarSesion();
     };
 
     window.sesionPrimerPaso = Object.freeze({
-        solicitarSesion, validarUsuario, mensajeError, mensajeConexion, mostrarEstado, obtenerRuta
+        solicitarApi, solicitarSesion, validarUsuario, mensajeError, mensajeConexion, mostrarEstado, obtenerRuta,
+        esperarComprobacionInicial: () => comprobacionInicial
     });
 
     document.addEventListener("DOMContentLoaded", () => {
         const formulario = document.getElementById("login-form");
-        if (formulario) iniciarAcceso(formulario);
+        if (formulario) comprobacionInicial = iniciarAcceso(formulario);
     });
 })();
