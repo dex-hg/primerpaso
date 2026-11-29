@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -33,6 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.resource.ResourceUrlEncodingFilter;
 
 import com.dextre.primerpaso.registro.DatosRegistro.IdentidadRegistroGoogle;
 import com.dextre.primerpaso.registro.ServicioRegistro;
@@ -79,7 +81,8 @@ class ControladorSesionGoogleTests {
     @BeforeEach
     void prepararCliente() {
         cliente = MockMvcBuilders.webAppContextSetup(contexto)
-                .addFilters(filtroCabecerasSeguridad, filtroProteccionApi, filtroAccesoPanel).build();
+                .addFilters(new ResourceUrlEncodingFilter(), filtroCabecerasSeguridad, filtroProteccionApi, filtroAccesoPanel)
+                .build();
         when(servicio.consultarUsuario(10L, "postulante", null)).thenReturn(POSTULANTE);
     }
 
@@ -214,8 +217,12 @@ class ControladorSesionGoogleTests {
                     .andExpect(header().string("Cache-Control", "no-store"))
                     .andReturn().getResponse();
             String html = respuesta.getContentAsString();
-            assertThat(html).contains("data-google-id-cliente=\"prueba.apps.googleusercontent.com\"",
-                    "/js/sesion-google.js");
+            assertThat(html).contains("data-google-id-cliente=\"prueba.apps.googleusercontent.com\"");
+            comprobarScriptVersionado(html, "sesion");
+            comprobarScriptVersionado(html, "sesion-google");
+            if (ruta.startsWith("/registro-")) {
+                comprobarScriptVersionado(html, "registro");
+            }
             String politica = respuesta.getHeader("Content-Security-Policy");
             assertThat(politica).contains("https://accounts.google.com/gsi/client", "frame-src https://accounts.google.com/gsi/")
                     .doesNotContain("'unsafe-inline'");
@@ -231,6 +238,13 @@ class ControladorSesionGoogleTests {
         }
         assertThat(cliente.perform(get("/")).andReturn().getResponse().getHeader("Content-Security-Policy"))
                 .doesNotContain("accounts.google.com", "'nonce-");
+    }
+
+    private void comprobarScriptVersionado(String html, String nombre) throws Exception {
+        var ruta = Pattern.compile("src=\"(/js/" + nombre + "-[a-f0-9]{32}\\.js)\"").matcher(html);
+        assertThat(ruta.find()).as("URL versionada de %s", nombre).isTrue();
+        cliente.perform(get(ruta.group(1))).andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/javascript"));
     }
 
     private String verificarRegistro(Seguridad seguridad, String tipoCuenta) throws Exception {

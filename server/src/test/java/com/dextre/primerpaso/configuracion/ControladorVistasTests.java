@@ -15,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.resource.ResourceUrlEncodingFilter;
 
 import com.dextre.primerpaso.panel.FiltroAccesoPanel;
 
@@ -43,7 +44,8 @@ class ControladorVistasTests {
 
     @BeforeEach
     void prepararClienteConRenderizadoReal() {
-        cliente = MockMvcBuilders.webAppContextSetup(contexto).addFilters(filtro).build();
+        cliente = MockMvcBuilders.webAppContextSetup(contexto)
+                .addFilters(new ResourceUrlEncodingFilter(), filtro).build();
     }
 
     @ParameterizedTest
@@ -106,7 +108,8 @@ class ControladorVistasTests {
                 .contains("minlength=\"15\"", "maxlength=\"128\"", "required")
                 .contains("data-confirm-password=\"#" + contrasena + "\"")
                 .contains("data-registro-acceso", "href=\"/iniciar-sesion\"")
-                .contains("src=\"/js/registro.js\"", "src=\"/js/auth.js\"");
+                .contains("src=\"/js/auth.js\"")
+                .containsPattern("src=\"/js/registro-[a-f0-9]{32}\\.js\"");
     }
 
     static Stream<Arguments> formulariosDeRegistro() {

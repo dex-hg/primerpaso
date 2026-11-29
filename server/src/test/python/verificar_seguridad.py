@@ -3,6 +3,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 import json
+import re
 import secrets
 
 from entorno_contratacion import ESQUEMA, entorno_contratacion
@@ -56,7 +57,7 @@ def comprobar_perfil(entorno):
     codigo, cabeceras, cuerpo = solicitar(entorno, '/salud')
     assert (codigo, cabeceras['Cache-Control'], cabeceras.get('Set-Cookie'), cuerpo) == (200, 'no-store', None, '')
     codigo, cabeceras, cuerpo = solicitar(entorno, '/iniciar-sesion')
-    assert codigo == 200 and 'src="/js/sesion.js"' in cuerpo
+    assert codigo == 200 and re.search(r'src="/js/sesion-[a-f0-9]{32}\.js"', cuerpo)
     politica = cabeceras['Content-Security-Policy']
     assert "frame-ancestors 'none'" in politica and 'unsafe-inline' not in politica
     assert cabeceras['Strict-Transport-Security'] == 'max-age=31536000'
