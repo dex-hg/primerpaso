@@ -1,6 +1,6 @@
 <section xmlns:th="http://www.thymeleaf.org" th:fragment="metodo"
          th:if="${!#strings.isEmpty(idClienteGoogle)}" th:attr="data-google-id-cliente=${idClienteGoogle}"
-         data-google-registro class="mb-4 pb-3 border-bottom" aria-label="Registro con Google">
+         data-google-registro class="mb-4 pb-3 border-bottom text-center" aria-label="Registro con Google">
     <div data-google-boton></div>
     <p data-google-estado class="auth-form-status mt-2" role="status" aria-atomic="true" hidden></p>
     <button data-google-reintentar class="btn btn-soft btn-sm mt-2" type="button" hidden>Volver a intentar con Google</button>

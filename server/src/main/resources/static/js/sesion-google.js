@@ -2,6 +2,7 @@
 
 (() => {
     const nonceEstilos = document.currentScript?.nonce;
+    let detenerAjustesBoton;
 
     const cargarBiblioteca = async () => {
         if (!window.google?.accounts?.id) {
@@ -32,8 +33,35 @@
 
     const renderizarBoton = async (contenedor, boton, nonce, callback, texto) => {
         const identidad = await cargarBiblioteca();
+        detenerAjustesBoton?.();
         identidad.initialize({ client_id: contenedor.dataset.googleIdCliente, nonce, ux_mode: "popup", callback });
-        identidad.renderButton(boton, { theme: "outline", size: "large", text: texto, locale: "es" });
+        const raiz = document.documentElement;
+        let anchoActual;
+        let temaActual;
+
+        const ajustarAspecto = () => {
+            // El marco de Google añade 10 px a cada lado del botón.
+            const ancho = Math.min(400, boton.clientWidth - 20);
+            const tema = raiz.dataset.bsTheme === "dark" ? "outline_dark" : "outline";
+            if (boton.hidden || ancho <= 0 || (ancho === anchoActual && tema === temaActual)) return;
+            boton.replaceChildren();
+            identidad.renderButton(boton, {
+                type: "standard", size: "large", shape: "pill", logo_alignment: "center",
+                theme: tema, width: String(ancho), text: texto, locale: "es"
+            });
+            anchoActual = ancho;
+            temaActual = tema;
+        };
+
+        ajustarAspecto();
+        const observarAncho = new ResizeObserver(ajustarAspecto);
+        observarAncho.observe(boton);
+        const observarTema = new MutationObserver(ajustarAspecto);
+        observarTema.observe(raiz, { attributeFilter: ["data-bs-theme"] });
+        detenerAjustesBoton = () => {
+            observarAncho.disconnect();
+            observarTema.disconnect();
+        };
     };
 
     const prepararGoogle = async (contenedor, sesion) => {
