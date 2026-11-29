@@ -30,7 +30,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const enviar = async (ruta, metodo, datos) => {
         const controlador = new AbortController();
-        const temporizador = window.setTimeout(() => controlador.abort(), archivoCurriculo?.files?.length ? 30000 : 15000);
+        const plazo = archivoCurriculo?.files?.length ? 40000 : 15000;
+        const temporizador = window.setTimeout(() => controlador.abort(), plazo);
         const opciones = { credentials: "include", cache: "no-store", signal: controlador.signal,
             headers: { Accept: "application/json" } };
         try {

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 
 import org.apache.pdfbox.Loader;
@@ -25,6 +26,22 @@ import org.springframework.web.server.ResponseStatusException;
 class AislamientoPdfTests {
 
     private final AislamientoPdf aislamiento = new AislamientoPdf();
+
+    @Test
+    void permiteReintentarUnPdfDeUnaPaginaDespuesDeAgotarElPlazo() throws Exception {
+        byte[] entrada = crearPdf(1, false, false, false);
+        var aislamientoConPlazoBreve = new AislamientoPdf(Duration.ofMillis(1));
+
+        assertThatThrownBy(() -> aislamientoConPlazoBreve.limpiar(entrada))
+                .isInstanceOfSatisfying(ResponseStatusException.class, error -> {
+                    assertThat(error.getStatusCode().value()).isEqualTo(503);
+                    assertThat(error.getReason()).contains("Inténtalo de nuevo");
+                });
+
+        var documento = aislamiento.limpiar(entrada);
+        assertThat(documento.imagenes()).hasSize(1);
+        assertThat(documento.texto().replaceAll("\\R", "")).contains("Experiencia de prueba");
+    }
 
     @Test
     void reconstruyePaginasYTextoSinAccionesNiObjetosDelPdfOriginal() throws Exception {

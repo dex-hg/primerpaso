@@ -45,8 +45,11 @@ const preparar = (respuestas, opciones = {}) => {
     const eventos = [];
     const documento = { body: { dataset: { rutaBase: opciones.contexto || "/" } },
         getElementById: (id) => elementos[id] || null, addEventListener: (tipo, escucha) => eventos.push(escucha) };
-    const destinos = [], solicitudes = [], pendientes = [...respuestas];
-    const ventana = { setTimeout, clearTimeout, location: { origin: "http://localhost:8080", hostname: "localhost", port: "8080",
+    const destinos = [], solicitudes = [], plazos = [], pendientes = [...respuestas];
+    const ventana = { setTimeout: (accion, plazo) => {
+        plazos.push(plazo);
+        return setTimeout(accion, plazo);
+    }, clearTimeout, location: { origin: "http://localhost:8080", hostname: "localhost", port: "8080",
         replace: (destino) => destinos.push(destino), assign: (destino) => destinos.push(destino) } };
     const contexto = crearContexto({ document: documento, window: ventana, URL, AbortController,
         fetch: async (url, configuracion) => {
@@ -58,7 +61,7 @@ const preparar = (respuestas, opciones = {}) => {
         } });
     codigo.forEach((fuente) => ejecutarContexto(fuente, contexto));
     eventos.forEach((escucha) => escucha());
-    return { carta, selector, boton, formulario, elementos, destinos, solicitudes,
+    return { carta, selector, boton, formulario, elementos, destinos, solicitudes, plazos,
         enviar: () => formulario.emitir("submit", { preventDefault() {} }) };
 };
 
@@ -71,6 +74,7 @@ prueba("sube el PDF como cuerpo binario con CSRF y enlaza solo el identificador 
     comprobar.equal(entorno.solicitudes[2].headers["Content-Type"], "application/pdf");
     comprobar.equal(entorno.solicitudes[2].headers["X-CSRF-Token"], "a".repeat(43));
     comprobar.equal(JSON.parse(entorno.solicitudes[3].body).idCurriculo, 41);
+    comprobar.deepEqual(entorno.plazos, [40000]);
 });
 
 prueba("un CV rechazado impide enviar la postulación y conserva la carta", async () => {
@@ -124,6 +128,7 @@ prueba("envía carta con párrafos, identidad comprobada, CSRF y prefijo de cont
     comprobar.equal(solicitud.credentials, "include");
     comprobar.deepEqual(JSON.parse(solicitud.body), { idVacante: "12", cartaPresentacion: "Hola\nQuiero aportar con mis proyectos." });
     comprobar.deepEqual(entorno.destinos, ["/primerpaso/panel/postulante/postulaciones/15"]);
+    comprobar.deepEqual(entorno.plazos, [15000]);
 });
 
 prueba("el cambio de estado conserva la versión completa y usa el contexto empresarial", async () => {

@@ -35,6 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.ResourceUrlEncodingFilter;
 
 import com.dextre.primerpaso.oportunidades.DatosOportunidades.Oportunidad;
 import com.dextre.primerpaso.contratacion.DatosContratacion.Ficha;
@@ -73,7 +74,8 @@ class ControladorPostulacionesTests {
 
     @BeforeEach
     void preparar() {
-        cliente = MockMvcBuilders.webAppContextSetup(contexto).addFilters(filtro).build();
+        cliente = MockMvcBuilders.webAppContextSetup(contexto)
+                .addFilters(new ResourceUrlEncodingFilter(), filtro).build();
         when(sesiones.consultarUsuario(7, "postulante", null)).thenReturn(POSTULANTE);
         when(sesiones.consultarUsuario(8, "empresa", 9L)).thenReturn(EMPRESA);
     }
@@ -214,7 +216,8 @@ class ControladorPostulacionesTests {
         String html = cliente.perform(get("/primerpaso/panel/postulante/postulaciones").contextPath("/primerpaso")
                 .session(sesion(POSTULANTE))).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertThat(html).contains("/primerpaso/js/postulaciones.js", "href=\"/primerpaso/panel/postulante/vacantes\"");
+        assertThat(html).contains("href=\"/primerpaso/panel/postulante/vacantes\"")
+                .containsPattern("src=\"/primerpaso/js/postulaciones-[a-f0-9]{32}\\.js\"");
         cliente.perform(get("/panel/postulante/postulaciones").session(sesion(POSTULANTE)).param("pagina", "abc"))
                 .andExpect(status().isBadRequest());
     }
