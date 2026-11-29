@@ -34,28 +34,35 @@
             </fieldset>
 
             <section th:if="${!#strings.isEmpty(idClienteGoogle)}" th:attr="data-google-id-cliente=${idClienteGoogle}"
-                     class="border-bottom mb-3 pb-3 text-center" aria-label="Acceso con Google">
-                <div data-google-boton class="d-flex justify-content-center"></div>
+                     class="mb-3 text-center" aria-label="Acceso con Google">
+                <div data-google-boton></div>
                 <p data-google-estado class="auth-form-status mt-2" role="status" aria-atomic="true" hidden></p>
                 <button data-google-reintentar class="btn btn-soft btn-sm mt-2" type="button" hidden>Volver a cargar</button>
+                <div class="separador-acceso mt-3" aria-hidden="true">o</div>
             </section>
 
-            <form class="auth-form needs-validation" id="login-form" novalidate>
+            <form class="auth-form needs-validation" id="login-form" method="post" novalidate>
                 <div>
-                    <label class="form-label" for="login-email">Correo electrónico</label>
-                    <input class="form-control auth-control" id="login-email" name="login-email" type="email" autocomplete="username" maxlength="254" required>
+                    <div class="d-flex align-items-baseline justify-content-between gap-2">
+                        <label class="form-label" for="login-email">Correo electrónico</label>
+                        <button class="btn btn-soft btn-sm mb-1" type="button" data-editar-correo hidden>Cambiar correo</button>
+                    </div>
+                    <input class="form-control auth-control" id="login-email" name="login-email" type="email"
+                           autocomplete="username" spellcheck="false" enterkeyhint="next" maxlength="254" required>
                     <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
                 </div>
 
-                <div>
+                <div data-paso-contrasena hidden>
                     <label class="form-label" for="login-password">Contraseña</label>
-                    <input class="form-control auth-control" id="login-password" name="login-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required>
+                    <input class="form-control auth-control" id="login-password" name="login-password" type="password"
+                           autocomplete="current-password" enterkeyhint="done" minlength="8" maxlength="128" required disabled>
                     <div class="invalid-feedback">Ingresa una contraseña de entre 8 y 128 caracteres.</div>
                 </div>
 
-                <button class="btn btn-primary-custom btn-lg w-100" type="submit">Iniciar sesión</button>
+                <button class="btn btn-primary-custom btn-lg w-100" type="submit" disabled>Continuar</button>
                 <p class="auth-form-status" role="status" aria-live="polite" aria-atomic="true"></p>
             </form>
+            <noscript><p class="auth-form-status is-error mt-3">Activa JavaScript para iniciar sesión.</p></noscript>
             <p class="auth-alternative mt-3">¿Aún no tienes una cuenta? <a th:href="@{/registro}">Regístrate aquí</a></p>
         </section>
     </main>

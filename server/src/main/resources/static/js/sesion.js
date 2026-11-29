@@ -100,15 +100,36 @@
     const iniciarAcceso = (formulario) => {
         const estado = formulario.querySelector(".auth-form-status");
         const controles = [...formulario.elements];
-        const deshabilitados = controles.map((control) => control.disabled);
         const correo = formulario.elements.namedItem("login-email");
         const contrasena = formulario.elements.namedItem("login-password");
+        const pasoContrasena = formulario.querySelector("[data-paso-contrasena]");
+        const editarCorreo = formulario.querySelector("[data-editar-correo]");
         const boton = formulario.querySelector('button[type="submit"]');
         const actualizarEspera = (ocupado) => {
             enProceso = ocupado;
             formulario.setAttribute("aria-busy", String(ocupado));
-            controles.forEach((control, indice) => { control.disabled = ocupado || deshabilitados[indice]; });
-            boton.textContent = ocupado ? "Comprobando…" : "Iniciar sesión";
+            controles.forEach((control) => {
+                control.disabled = ocupado || (control === contrasena && pasoContrasena.hidden);
+            });
+            const accion = pasoContrasena.hidden ? "Continuar" : "Iniciar sesión";
+            boton.textContent = ocupado ? "Comprobando…" : accion;
+        };
+
+        const cambiarPaso = (pedirContrasena) => {
+            pasoContrasena.hidden = !pedirContrasena;
+            editarCorreo.hidden = !pedirContrasena;
+            correo.readOnly = pedirContrasena;
+            formulario.classList.remove("was-validated");
+            mostrarEstado(estado, "");
+            actualizarEspera(false);
+            if (pedirContrasena) {
+                contrasena.focus();
+            } else {
+                contrasena.value = "";
+                contrasena.setCustomValidity("");
+                correo.focus();
+                correo.select();
+            }
         };
 
         const comprobarSesion = async () => {
@@ -135,15 +156,22 @@
             if (enProceso) return;
             correo.value = correo.value.trim().toLowerCase();
             const tipoCuenta = formulario.elements.namedItem("login-role").value;
-            contrasena.setCustomValidity(contrasena.value.length >= 8 && contrasena.value.length <= 128 ?
-                "" : "Usa entre 8 y 128 caracteres.");
-            formulario.classList.add("was-validated");
+            if (!pasoContrasena.hidden) {
+                const longitudValida = contrasena.value.length >= 8 && contrasena.value.length <= 128;
+                contrasena.setCustomValidity(longitudValida ? "" : "Usa entre 8 y 128 caracteres.");
+            }
             if (!formulario.checkValidity() || !["postulante", "empresa"].includes(tipoCuenta)) {
+                formulario.classList.add("was-validated");
                 mostrarEstado(estado, "Revisa los campos indicados.", true);
                 formulario.querySelector(":invalid")?.focus();
                 formulario.reportValidity();
                 return;
             }
+            if (pasoContrasena.hidden) {
+                cambiarPaso(true);
+                return;
+            }
+            formulario.classList.remove("was-validated");
             const datos = { correo: correo.value, contrasena: contrasena.value, tipoCuenta };
             actualizarEspera(true);
             mostrarEstado(estado, "Iniciando sesión…");
@@ -163,7 +191,12 @@
             }
         });
 
-        contrasena.addEventListener("input", () => contrasena.setCustomValidity(""));
+        editarCorreo.addEventListener("click", () => cambiarPaso(false));
+        correo.addEventListener("input", () => mostrarEstado(estado, ""));
+        contrasena.addEventListener("input", () => {
+            contrasena.setCustomValidity("");
+            mostrarEstado(estado, "");
+        });
         window.addEventListener("pagehide", () => { contrasena.value = ""; });
         window.addEventListener("pageshow", (evento) => { if (evento.persisted) comprobarSesion(); });
         return comprobarSesion();
