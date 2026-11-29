@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.dextre.primerpaso.seguridad.LimiteInicioSesion.DemasiadosIntentosException;
 
-@RestControllerAdvice(assignableTypes = ControladorSesion.class)
+@RestControllerAdvice(assignableTypes = {ControladorSesion.class, ControladorSesionGoogle.class})
 public class ManejadorErroresSesion {
 
     @ExceptionHandler(AccesoNoAutorizadoException.class)
@@ -35,9 +35,9 @@ public class ManejadorErroresSesion {
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<ErrorSesion> manejarProteccion() {
-        return responder(HttpStatus.FORBIDDEN,
-                "La solicitud de sesión no es válida. Recarga la página e inténtalo nuevamente.");
+    public ResponseEntity<ErrorSesion> manejarProteccion(ResponseStatusException excepcion) {
+        return ResponseEntity.status(excepcion.getStatusCode()).cacheControl(CacheControl.noStore())
+                .body(new ErrorSesion(excepcion.getReason()));
     }
 
     @ExceptionHandler({DataAccessException.class, IllegalStateException.class})

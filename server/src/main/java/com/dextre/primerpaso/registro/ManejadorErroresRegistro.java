@@ -8,6 +8,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -15,12 +16,22 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
-@RestControllerAdvice(assignableTypes = ControladorRegistro.class)
+import com.dextre.primerpaso.sesion.AccesoNoAutorizadoException;
+import com.dextre.primerpaso.sesion.ControladorRegistroGoogle;
+
+@RestControllerAdvice(assignableTypes = {ControladorRegistro.class, ControladorRegistroGoogle.class})
 public class ManejadorErroresRegistro {
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<ErrorRegistro> manejarDisponibilidad() {
-        return responder(HttpStatus.FORBIDDEN, "El registro de este tipo de cuenta está cerrado.", Map.of());
+    public ResponseEntity<ErrorRegistro> manejarEstado(ResponseStatusException excepcion) {
+        String mensaje = excepcion.getReason() == null ? "El registro de este tipo de cuenta está cerrado."
+                : excepcion.getReason();
+        return responder(excepcion.getStatusCode(), mensaje, Map.of());
+    }
+
+    @ExceptionHandler(AccesoNoAutorizadoException.class)
+    public ResponseEntity<ErrorRegistro> manejarIdentidad(AccesoNoAutorizadoException excepcion) {
+        return responder(HttpStatus.UNAUTHORIZED, excepcion.getMessage(), Map.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -76,7 +87,7 @@ public class ManejadorErroresRegistro {
         };
     }
 
-    private ResponseEntity<ErrorRegistro> responder(HttpStatus estado, String mensaje,
+    private ResponseEntity<ErrorRegistro> responder(HttpStatusCode estado, String mensaje,
             Map<String, String> errores) {
         return ResponseEntity.status(estado).cacheControl(CacheControl.noStore())
                 .body(new ErrorRegistro(mensaje, errores));

@@ -20,7 +20,7 @@ Para una demostración local con cuentas listas para usar, consultar [Cuentas de
 
 `.env` está excluido de Git. `.env.example` contiene únicamente valores de ejemplo. La aplicación comprueba la conexión y las tablas al arrancar; no crea ni modifica el esquema automáticamente.
 
-En una base existente, aplica las migraciones pendientes en orden hasta [V005 de CVs](../db/migraciones/V005__curriculos_pdf.sql). Para Supabase, sigue los [pasos de actualización del esquema privado](../db/supabase/README.md#actualizar-una-instalación-existente).
+En una base existente, aplica las migraciones pendientes en orden hasta [V007 de registro con Google](../db/migraciones/V007__registro_google.sql). Para Supabase, sigue los [pasos de actualización del esquema privado](../db/supabase/README.md#actualizar-una-instalación-existente).
 
 Para publicar el JAR y sus vistas en un Web Service, sigue la [guía de Render](DESPLIEGUE-RENDER.md).
 
@@ -44,7 +44,7 @@ La cuenta y su perfil, membresía y preferencias se guardan en una transacción.
 
 Las carreras escritas en el formulario y las opciones seleccionadas se resuelven en sus catálogos sin duplicar nombres. Un catálogo inactivo impide el registro y revierte la transacción. `terms_version_user` usa `registro-v1` para identificar esta versión del formulario; el contenido legal de los enlaces de términos sigue pendiente.
 
-Después del registro se puede acceder desde `/iniciar-sesion`, eligiendo el tipo de cuenta registrado. El registro no inicia una sesión automáticamente. Los CVs se adjuntan al enviar una postulación. El acceso social, la recuperación de contraseña y el acceso persistente con «Recordarme» siguen pendientes.
+Después del registro por contraseña se puede acceder desde `/iniciar-sesion`, eligiendo el tipo de cuenta registrado. El registro con Google inicia la sesión al crear la cuenta. Los CVs se adjuntan al enviar una postulación. La recuperación de contraseña y el acceso persistente con «Recordarme» siguen pendientes.
 
 ## Inicio y cierre de sesión
 
@@ -58,6 +58,10 @@ El acceso se limita a cinco fallos por correo en una ventana de 15 minutos y 25 
 4. `DELETE /api/sesion` requiere la cookie y el token actual, obtenido nuevamente de `/seguridad`. Invalida la sesión, borra la cookie y devuelve `204`.
 
 Después de iniciar sesión, el navegador abre `/panel`. El servidor consulta el tipo de cuenta validado y redirige a `/panel/postulante` o `/panel/empresa`. En `/cuenta` se puede editar el perfil, abrir el historial y cerrar sesión. El menú privado incluye Mi panel, Vacantes, Postulaciones, Mensajes, Notificaciones y Mi cuenta. La marca lleva al panel y no se ofrece un enlace al landing en esa cabecera. Los avisos de sesión solo aparecen durante comprobaciones o errores. El navegador envía la cookie mediante `credentials: include`; no guarda contraseñas ni sesiones en `localStorage` o `sessionStorage`.
+
+### Acceso y registro con Google
+
+Spring verifica el token de Google, su destinatario y un valor de un solo uso que caduca a los cinco minutos. En el registro, el correo verificado y el tipo de cuenta quedan ligados a la misma sesión durante quince minutos. La cuenta, el perfil y el identificador estable de Google `sub` se guardan en una sola transacción. El panel y sus permisos se resuelven con los perfiles y membresías de PrimerPaso. [Validación de tokens de Google](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token).
 
 ## Paneles y permisos
 

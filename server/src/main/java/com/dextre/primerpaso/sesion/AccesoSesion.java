@@ -2,7 +2,9 @@ package com.dextre.primerpaso.sesion;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.time.Duration;
+import java.util.Base64;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -10,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.WebUtils;
 
 import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
 
@@ -24,7 +27,8 @@ public class AccesoSesion {
     private static final String ATRIBUTO_USUARIO = "primerpaso.idUsuario";
     private static final String ATRIBUTO_TIPO = "primerpaso.tipoCuenta";
     private static final String ATRIBUTO_EMPRESA = "primerpaso.idEmpresa";
-    static final String ATRIBUTO_CSRF = "primerpaso.tokenCsrf";
+    private static final String ATRIBUTO_CSRF = "primerpaso.tokenCsrf";
+    private static final SecureRandom ALEATORIO = new SecureRandom();
     private final ServicioSesion servicio;
     private final boolean cookieSegura;
 
@@ -75,10 +79,32 @@ public class AccesoSesion {
         }
     }
 
+    public void iniciarSesion(HttpServletRequest solicitud, UsuarioSesion usuario) {
+        HttpSession anterior = solicitud.getSession(false);
+        if (anterior != null) {
+            anterior.invalidate();
+        }
+        HttpSession sesion = solicitud.getSession(true);
+        sesion.setMaxInactiveInterval(1800);
+        guardarUsuario(sesion, usuario);
+        obtenerToken(sesion);
+    }
+
     public void borrarCookie(HttpServletResponse respuesta) {
         respuesta.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("PRIMERPASO_SESION", "")
                 .path("/").httpOnly(true).sameSite("Strict").secure(cookieSegura)
                 .maxAge(Duration.ZERO).build().toString());
+    }
+
+    String obtenerToken(HttpSession sesion) {
+        synchronized (WebUtils.getSessionMutex(sesion)) {
+            String token = tokenActual(sesion);
+            if (token == null) {
+                token = generarToken();
+                sesion.setAttribute(ATRIBUTO_CSRF, token);
+            }
+            return token;
+        }
     }
 
     public String tokenActual(HttpSession sesion) {
@@ -87,13 +113,22 @@ public class AccesoSesion {
     }
 
     public void comprobarToken(HttpSession sesion, String recibido) {
-        String esperado = tokenActual(sesion);
-        if (esperado == null || recibido == null || recibido.length() != 43
-                || !MessageDigest.isEqual(esperado.getBytes(StandardCharsets.US_ASCII),
-                        recibido.getBytes(StandardCharsets.US_ASCII))) {
+        if (!coincidenTokens(tokenActual(sesion), recibido)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "La solicitud no es válida. Recarga la página e inténtalo nuevamente.");
+                    "La solicitud de sesión no es válida. Recarga la página e inténtalo nuevamente.");
         }
+    }
+
+    static String generarToken() {
+        byte[] bytes = new byte[32];
+        ALEATORIO.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    static boolean coincidenTokens(String esperado, String recibido) {
+        return esperado != null && recibido != null && recibido.length() == 43
+                && MessageDigest.isEqual(esperado.getBytes(StandardCharsets.UTF_8),
+                        recibido.getBytes(StandardCharsets.UTF_8));
     }
 
     private AccesoNoAutorizadoException accesoInvalido() {

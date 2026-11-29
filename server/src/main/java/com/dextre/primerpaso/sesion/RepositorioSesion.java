@@ -32,6 +32,30 @@ public class RepositorioSesion {
                 idUsuario).stream().findFirst();
     }
 
+    public Optional<Long> buscarUsuarioPorGoogle(String identificador) {
+        return plantillaJdbc.query("""
+                SELECT id_usuario FROM identidades_google WHERE identificador_google = ?
+                """, (resultado, numeroFila) -> resultado.getLong("id_usuario"), identificador)
+                .stream().findFirst();
+    }
+
+    public boolean tieneGoogleVinculado(long idUsuario) {
+        return Boolean.TRUE.equals(plantillaJdbc.queryForObject("""
+                SELECT EXISTS (SELECT 1 FROM identidades_google WHERE id_usuario = ?)
+                """, Boolean.class, idUsuario));
+    }
+
+    public boolean vincularGoogle(long idUsuario, String correo, String identificador) {
+        int filas = plantillaJdbc.update("""
+                INSERT INTO identidades_google (id_usuario, identificador_google)
+                SELECT id_user, ? FROM users
+                WHERE id_user = ? AND email_user = ? AND status_user = 'activo'
+                FOR SHARE
+                ON CONFLICT DO NOTHING
+                """, identificador, idUsuario, correo);
+        return filas == 1 || buscarUsuarioPorGoogle(identificador).filter(id -> id == idUsuario).isPresent();
+    }
+
     public Optional<PerfilPostulante> buscarPostulante(long idUsuario) {
         return plantillaJdbc.query("""
                 SELECT first_name_candidate, last_name_candidate

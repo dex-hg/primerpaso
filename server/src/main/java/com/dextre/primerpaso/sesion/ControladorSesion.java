@@ -1,8 +1,5 @@
 package com.dextre.primerpaso.sesion;
 
-import java.security.SecureRandom;
-import java.util.Base64;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -26,7 +23,6 @@ import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
 @RequestMapping("/api/sesion")
 public class ControladorSesion {
 
-    private final SecureRandom aleatorio = new SecureRandom();
     private final ServicioSesion servicio;
     private final AccesoSesion acceso;
     private final LimiteInicioSesion limite;
@@ -45,23 +41,18 @@ public class ControladorSesion {
             sesion.setMaxInactiveInterval(300);
         }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(new SeguridadSesion(obtenerToken(sesion)));
+                .body(new SeguridadSesion(acceso.obtenerToken(sesion)));
     }
 
     @PostMapping(consumes = "application/json")
     public ResponseEntity<UsuarioSesion> iniciarSesion(@Valid @RequestBody SolicitudInicioSesion datos,
             @RequestHeader(value = "X-CSRF-Token", required = false) String token,
             HttpServletRequest solicitud) {
-        HttpSession sesionAnterior = solicitud.getSession(false);
-        acceso.comprobarToken(sesionAnterior, token);
+        acceso.comprobarToken(solicitud.getSession(false), token);
         var reserva = limite.reservar(datos.correo());
         UsuarioSesion usuario = servicio.iniciarSesion(datos);
         limite.liberar(reserva);
-        sesionAnterior.invalidate();
-        HttpSession sesion = solicitud.getSession(true);
-        sesion.setMaxInactiveInterval(1800);
-        acceso.guardarUsuario(sesion, usuario);
-        obtenerToken(sesion);
+        acceso.iniciarSesion(solicitud, usuario);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(usuario);
     }
 
@@ -81,18 +72,6 @@ public class ControladorSesion {
         sesion.invalidate();
         acceso.borrarCookie(respuesta);
         return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
-    }
-
-    private String obtenerToken(HttpSession sesion) {
-        String actual = acceso.tokenActual(sesion);
-        if (actual != null) {
-            return actual;
-        }
-        byte[] bytes = new byte[32];
-        aleatorio.nextBytes(bytes);
-        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        sesion.setAttribute(AccesoSesion.ATRIBUTO_CSRF, token);
-        return token;
     }
 
     public record SeguridadSesion(String tokenCsrf) {

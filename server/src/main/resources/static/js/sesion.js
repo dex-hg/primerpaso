@@ -3,6 +3,7 @@
 (() => {
     const mensajeCredenciales = "Correo, contraseña o tipo de cuenta incorrectos.";
     let enProceso = false;
+    let comprobacionInicial = Promise.resolve();
 
     const obtenerRuta = (ruta) => {
         const base = document.body.dataset.rutaBase || "/";
@@ -25,12 +26,12 @@
         return { estado: respuesta.status, contenido };
     };
 
-    const solicitarSesion = async (metodo = "GET", datos = null) => {
+    const solicitarApi = async (ruta, metodo = "GET", datos = null, cabeceras = {}, tiempo = 15000) => {
         const controlador = new AbortController();
-        const temporizador = window.setTimeout(() => controlador.abort(), 15000);
+        const temporizador = window.setTimeout(() => controlador.abort(), tiempo);
         const opciones = {
             method: metodo,
-            headers: { Accept: "application/json" },
+            headers: { Accept: "application/json", ...cabeceras },
             credentials: "include",
             cache: "no-store",
             signal: controlador.signal
@@ -49,11 +50,14 @@
                 opciones.headers["Content-Type"] = "application/json";
                 opciones.body = JSON.stringify(datos);
             }
-            return await leerRespuesta(await fetch(`${obtenerBaseApi()}/api/sesion`, opciones));
+            return await leerRespuesta(await fetch(`${obtenerBaseApi()}${ruta}`, opciones));
         } finally {
             window.clearTimeout(temporizador);
         }
     };
+
+    const solicitarSesion = (metodo = "GET", datos = null, sufijo = "") =>
+        solicitarApi(`/api/sesion${sufijo}`, metodo, datos);
 
     const mostrarEstado = (elemento, mensaje, esError = false) => {
         if (!elemento) return;
@@ -95,16 +99,37 @@
 
     const iniciarAcceso = (formulario) => {
         const estado = formulario.querySelector(".auth-form-status");
-        const controles = [...formulario.querySelectorAll("input, button")];
-        const deshabilitados = controles.map((control) => control.disabled);
+        const controles = [...formulario.elements];
         const correo = formulario.elements.namedItem("login-email");
         const contrasena = formulario.elements.namedItem("login-password");
+        const pasoContrasena = formulario.querySelector("[data-paso-contrasena]");
+        const editarCorreo = formulario.querySelector("[data-editar-correo]");
         const boton = formulario.querySelector('button[type="submit"]');
         const actualizarEspera = (ocupado) => {
             enProceso = ocupado;
             formulario.setAttribute("aria-busy", String(ocupado));
-            controles.forEach((control, indice) => { control.disabled = ocupado || deshabilitados[indice]; });
-            boton.textContent = ocupado ? "Comprobando…" : "Iniciar sesión";
+            controles.forEach((control) => {
+                control.disabled = ocupado || (control === contrasena && pasoContrasena.hidden);
+            });
+            const accion = pasoContrasena.hidden ? "Continuar" : "Iniciar sesión";
+            boton.textContent = ocupado ? "Comprobando…" : accion;
+        };
+
+        const cambiarPaso = (pedirContrasena) => {
+            pasoContrasena.hidden = !pedirContrasena;
+            editarCorreo.hidden = !pedirContrasena;
+            correo.readOnly = pedirContrasena;
+            formulario.classList.remove("was-validated");
+            mostrarEstado(estado, "");
+            actualizarEspera(false);
+            if (pedirContrasena) {
+                contrasena.focus();
+            } else {
+                contrasena.value = "";
+                contrasena.setCustomValidity("");
+                correo.focus();
+                correo.select();
+            }
         };
 
         const comprobarSesion = async () => {
@@ -116,7 +141,7 @@
                 if (resultado.estado === 200 && validarUsuario(resultado.contenido)) {
                     contrasena.value = "";
                     window.location.replace(obtenerRuta("panel"));
-                    return;
+                    return true;
                 }
                 mostrarEstado(estado, resultado.estado === 401 ? "" : mensajeError(resultado.estado), resultado.estado !== 401);
             } catch (error) {
@@ -131,15 +156,22 @@
             if (enProceso) return;
             correo.value = correo.value.trim().toLowerCase();
             const tipoCuenta = formulario.elements.namedItem("login-role").value;
-            contrasena.setCustomValidity(contrasena.value.length >= 8 && contrasena.value.length <= 128 ?
-                "" : "Usa entre 8 y 128 caracteres.");
-            formulario.classList.add("was-validated");
+            if (!pasoContrasena.hidden) {
+                const longitudValida = contrasena.value.length >= 8 && contrasena.value.length <= 128;
+                contrasena.setCustomValidity(longitudValida ? "" : "Usa entre 8 y 128 caracteres.");
+            }
             if (!formulario.checkValidity() || !["postulante", "empresa"].includes(tipoCuenta)) {
+                formulario.classList.add("was-validated");
                 mostrarEstado(estado, "Revisa los campos indicados.", true);
                 formulario.querySelector(":invalid")?.focus();
                 formulario.reportValidity();
                 return;
             }
+            if (pasoContrasena.hidden) {
+                cambiarPaso(true);
+                return;
+            }
+            formulario.classList.remove("was-validated");
             const datos = { correo: correo.value, contrasena: contrasena.value, tipoCuenta };
             actualizarEspera(true);
             mostrarEstado(estado, "Iniciando sesión…");
@@ -159,18 +191,24 @@
             }
         });
 
-        contrasena.addEventListener("input", () => contrasena.setCustomValidity(""));
+        editarCorreo.addEventListener("click", () => cambiarPaso(false));
+        correo.addEventListener("input", () => mostrarEstado(estado, ""));
+        contrasena.addEventListener("input", () => {
+            contrasena.setCustomValidity("");
+            mostrarEstado(estado, "");
+        });
         window.addEventListener("pagehide", () => { contrasena.value = ""; });
         window.addEventListener("pageshow", (evento) => { if (evento.persisted) comprobarSesion(); });
-        comprobarSesion();
+        return comprobarSesion();
     };
 
     window.sesionPrimerPaso = Object.freeze({
-        solicitarSesion, validarUsuario, mensajeError, mensajeConexion, mostrarEstado, obtenerRuta
+        solicitarApi, solicitarSesion, validarUsuario, mensajeError, mensajeConexion, mostrarEstado, obtenerRuta,
+        esperarComprobacionInicial: () => comprobacionInicial
     });
 
     document.addEventListener("DOMContentLoaded", () => {
         const formulario = document.getElementById("login-form");
-        if (formulario) iniciarAcceso(formulario);
+        if (formulario) comprobacionInicial = iniciarAcceso(formulario);
     });
 })();

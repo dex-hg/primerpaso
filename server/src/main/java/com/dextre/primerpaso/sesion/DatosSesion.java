@@ -31,4 +31,13 @@ public final class DatosSesion {
     public record UsuarioSesion(long idUsuario, String nombres, String apellidos, String correo,
             String tipoCuenta, Long idEmpresa, String nombreEmpresa, String rolEmpresa) {
     }
+
+    public record CredencialGoogle(@NotBlank @Size(max = 4096) String credencial,
+            @NotBlank @Pattern(regexp = "postulante|empresa") String tipoCuenta) {
+
+        @Override
+        public String toString() {
+            return "CredencialGoogle[datos privados]";
+        }
+    }
 }

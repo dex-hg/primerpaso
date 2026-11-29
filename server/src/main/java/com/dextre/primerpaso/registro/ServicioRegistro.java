@@ -6,16 +6,23 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.dextre.primerpaso.registro.DatosRegistro.IdentidadRegistroGoogle;
 import com.dextre.primerpaso.registro.DatosRegistro.RespuestaRegistro;
 import com.dextre.primerpaso.registro.DatosRegistro.SolicitudEmpresa;
 import com.dextre.primerpaso.registro.DatosRegistro.SolicitudPostulante;
 import com.dextre.primerpaso.registro.RepositorioRegistro.MiembroEmpresa;
 import com.dextre.primerpaso.registro.RepositorioRegistro.PerfilEmpresa;
 import com.dextre.primerpaso.registro.RepositorioRegistro.PerfilPostulante;
+import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
+import com.dextre.primerpaso.sesion.ServicioSesion;
 
 @Service
 public class ServicioRegistro {
@@ -32,25 +39,35 @@ public class ServicioRegistro {
 
     private final RepositorioRegistro repositorio;
     private final CodificadorContrasena codificador;
+    private final ServicioSesion sesiones;
 
-    public ServicioRegistro(RepositorioRegistro repositorio, CodificadorContrasena codificador) {
+    public ServicioRegistro(RepositorioRegistro repositorio, CodificadorContrasena codificador,
+            ServicioSesion sesiones) {
         this.repositorio = repositorio;
         this.codificador = codificador;
+        this.sesiones = sesiones;
     }
 
     @Transactional
     public RespuestaRegistro registrarPostulante(SolicitudPostulante solicitud) {
+        return crearPostulante(solicitud, null);
+    }
+
+    @Transactional
+    public UsuarioSesion registrarPostulanteGoogle(SolicitudPostulante solicitud, IdentidadRegistroGoogle identidad) {
+        crearPostulante(solicitud, Objects.requireNonNull(identidad));
+        return sesiones.iniciarSesionGoogle(identidad.identificador(), "postulante");
+    }
+
+    private RespuestaRegistro crearPostulante(SolicitudPostulante solicitud, IdentidadRegistroGoogle identidad) {
         if (solicitud == null) {
             throw new IllegalArgumentException("Completa los datos del registro.");
         }
-        validarCuenta(solicitud.correo(), solicitud.contrasena(), solicitud.aceptaTerminos());
+        validarCuenta(solicitud.correo(), solicitud.contrasena(), solicitud.aceptaTerminos(), identidad);
         PerfilPostulante perfil = normalizarPostulante(solicitud);
         List<String> habilidades = resolverOpciones(solicitud.habilidades(), HABILIDADES, "habilidades");
         List<String> areas = resolverOpciones(solicitud.intereses(), AREAS, "intereses laborales");
-        String correo = normalizarCorreo(solicitud.correo());
-        String contrasenaCodificada = codificador.codificar(solicitud.contrasena());
-
-        long idUsuario = repositorio.crearUsuario(correo, contrasenaCodificada);
+        long idUsuario = crearUsuario(solicitud.correo(), solicitud.contrasena(), identidad);
         long idCarrera = repositorio.resolverCarrera(perfil.carrera());
         repositorio.crearPostulante(idUsuario, idCarrera, perfil);
         for (String habilidad : habilidades) {
@@ -64,24 +81,49 @@ public class ServicioRegistro {
 
     @Transactional
     public RespuestaRegistro registrarEmpresa(SolicitudEmpresa solicitud) {
+        return crearEmpresa(solicitud, null);
+    }
+
+    @Transactional
+    public UsuarioSesion registrarEmpresaGoogle(SolicitudEmpresa solicitud, IdentidadRegistroGoogle identidad) {
+        crearEmpresa(solicitud, Objects.requireNonNull(identidad));
+        return sesiones.iniciarSesionGoogle(identidad.identificador(), "empresa");
+    }
+
+    private RespuestaRegistro crearEmpresa(SolicitudEmpresa solicitud, IdentidadRegistroGoogle identidad) {
         if (solicitud == null) {
             throw new IllegalArgumentException("Completa los datos del registro.");
         }
-        validarCuenta(solicitud.correo(), solicitud.contrasena(), solicitud.aceptaTerminos());
+        validarCuenta(solicitud.correo(), solicitud.contrasena(), solicitud.aceptaTerminos(), identidad);
         PerfilEmpresa perfil = normalizarEmpresa(solicitud);
         MiembroEmpresa miembro = new MiembroEmpresa(textoObligatorio(solicitud.nombres(), "nombres"),
                 textoObligatorio(solicitud.apellidos(), "apellidos"), textoObligatorio(solicitud.telefono(), "teléfono"));
         List<String> areas = resolverOpciones(solicitud.intereses(), AREAS, "intereses laborales");
-        String correo = normalizarCorreo(solicitud.correo());
-        String contrasenaCodificada = codificador.codificar(solicitud.contrasena());
-
-        long idUsuario = repositorio.crearUsuario(correo, contrasenaCodificada);
+        long idUsuario = crearUsuario(solicitud.correo(), solicitud.contrasena(), identidad);
         long idEmpresa = repositorio.crearEmpresa(perfil);
         repositorio.crearMiembroEmpresa(idEmpresa, idUsuario, miembro);
         for (String area : areas) {
             repositorio.vincularAreaEmpresa(idEmpresa, repositorio.resolverArea(area));
         }
         return new RespuestaRegistro(idUsuario, "empresa", "Tu cuenta de empresa se registró correctamente.");
+    }
+
+    private long crearUsuario(String correo, String contrasena, IdentidadRegistroGoogle identidad) {
+        if (identidad == null) {
+            return repositorio.crearUsuario(normalizarCorreo(correo), codificador.codificar(contrasena));
+        }
+        long idUsuario;
+        try {
+            idUsuario = repositorio.crearUsuario(identidad.correo(), null);
+        } catch (DuplicateKeyException excepcion) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Ya existe una cuenta con ese correo. Inicia sesión y, si usas contraseña, vincula Google en Mi cuenta.");
+        }
+        if (!repositorio.crearVinculoGoogle(idUsuario, identidad.identificador())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Esta cuenta de Google ya está vinculada. Usa Continuar con Google en Iniciar sesión.");
+        }
+        return idUsuario;
     }
 
     private PerfilPostulante normalizarPostulante(SolicitudPostulante solicitud) {
@@ -152,14 +194,19 @@ public class ServicioRegistro {
         }
     }
 
-    private void validarCuenta(String correo, String contrasena, Boolean aceptaTerminos) {
+    private void validarCuenta(String correo, String contrasena, Boolean aceptaTerminos,
+            IdentidadRegistroGoogle identidad) {
         textoObligatorio(correo, "correo electrónico");
-        if (contrasena == null || contrasena.isBlank() || contrasena.length() < DatosRegistro.MINIMO_CONTRASENA
-                || contrasena.length() > DatosRegistro.MAXIMO_CONTRASENA) {
-            throw new IllegalArgumentException(DatosRegistro.MENSAJE_CONTRASENA);
-        }
         if (!Boolean.TRUE.equals(aceptaTerminos)) {
             throw new IllegalArgumentException("Debes aceptar los términos para registrarte.");
+        }
+        if (identidad != null) {
+            if (contrasena != null || !normalizarCorreo(correo).equals(identidad.correo())) {
+                throw new IllegalArgumentException("Completa el registro con el correo que verificó Google.");
+            }
+        } else if (contrasena == null || contrasena.isBlank() || contrasena.length() < DatosRegistro.MINIMO_CONTRASENA
+                || contrasena.length() > DatosRegistro.MAXIMO_CONTRASENA) {
+            throw new IllegalArgumentException(DatosRegistro.MENSAJE_CONTRASENA);
         }
     }
 

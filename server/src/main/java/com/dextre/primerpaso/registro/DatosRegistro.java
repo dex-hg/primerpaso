@@ -7,8 +7,10 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.groups.Default;
 
 public final class DatosRegistro {
 
@@ -19,11 +21,19 @@ public final class DatosRegistro {
     private DatosRegistro() {
     }
 
+    public interface ConContrasena extends Default {
+    }
+
+    public interface ConGoogle extends Default {
+    }
+
     public record SolicitudPostulante(
             @NotBlank @Size(max = 120) String nombres,
             @NotBlank @Size(max = 120) String apellidos,
             @NotBlank @Email @Size(max = 254) String correo,
-            @NotBlank @Size(min = MINIMO_CONTRASENA, max = MAXIMO_CONTRASENA) String contrasena,
+            @NotBlank(groups = ConContrasena.class)
+            @Size(min = MINIMO_CONTRASENA, max = MAXIMO_CONTRASENA, groups = ConContrasena.class)
+            @Null(groups = ConGoogle.class) String contrasena,
             @NotNull @AssertTrue(message = "Debes aceptar los términos para crear tu cuenta.") Boolean aceptaTerminos,
             @NotBlank @Size(max = 180) String institucion,
             @NotBlank @Size(max = 160) String carrera,
@@ -54,7 +64,9 @@ public final class DatosRegistro {
             @NotBlank @Size(max = 120) String nombres,
             @NotBlank @Size(max = 120) String apellidos,
             @NotBlank @Email @Size(max = 254) String correo,
-            @NotBlank @Size(min = MINIMO_CONTRASENA, max = MAXIMO_CONTRASENA) String contrasena,
+            @NotBlank(groups = ConContrasena.class)
+            @Size(min = MINIMO_CONTRASENA, max = MAXIMO_CONTRASENA, groups = ConContrasena.class)
+            @Null(groups = ConGoogle.class) String contrasena,
             @NotNull @AssertTrue(message = "Debes aceptar los términos para crear tu cuenta.") Boolean aceptaTerminos,
             @NotBlank @Size(max = 180) String nombreComercial,
             @NotBlank @Pattern(regexp = "[A-Za-z]{2}") String codigoPais,
@@ -86,6 +98,14 @@ public final class DatosRegistro {
     }
 
     public record RespuestaRegistro(long idUsuario, String tipoCuenta, String mensaje) {
+    }
+
+    public record IdentidadRegistroGoogle(String identificador, String correo) {
+
+        @Override
+        public String toString() {
+            return "IdentidadRegistroGoogle[datos privados]";
+        }
     }
 
     private static String normalizarTexto(String texto) {

@@ -23,8 +23,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.dextre.primerpaso.registro.CodificadorContrasena;
+import com.dextre.primerpaso.sesion.AutenticacionGoogle.IdentidadGoogle;
 import com.dextre.primerpaso.sesion.DatosSesion.SolicitudInicioSesion;
 import com.dextre.primerpaso.sesion.RepositorioSesion.CredencialesUsuario;
 import com.dextre.primerpaso.sesion.RepositorioSesion.PerfilEmpresa;
@@ -49,6 +51,41 @@ class ServicioSesionTests {
         when(repositorio.buscarPostulante(10L)).thenReturn(Optional.of(new PerfilPostulante("Ana", "López")));
         when(repositorio.buscarUsuarioPorId(10L))
                 .thenReturn(Optional.of(new UsuarioCuenta(10L, "ana@ejemplo.com", "activo")));
+    }
+
+    @Test
+    void googleUsaElVinculoYVuelveAComprobarCadaTipoDeCuenta() {
+        when(repositorio.buscarUsuarioPorGoogle("12345")).thenReturn(Optional.of(10L));
+
+        var usuario = servicio.iniciarSesionGoogle("12345", "postulante");
+        assertEquals(10L, usuario.idUsuario());
+        assertThrows(AccesoNoAutorizadoException.class, () -> servicio.iniciarSesionGoogle("12345", "empresa"));
+        assertThrows(AccesoNoAutorizadoException.class, () -> servicio.iniciarSesionGoogle("sin-vinculo", "postulante"));
+
+        when(repositorio.buscarUsuarioPorId(10L))
+                .thenReturn(Optional.of(new UsuarioCuenta(10L, "ana@ejemplo.com", "suspendido")));
+        assertThrows(AccesoNoAutorizadoException.class, () -> servicio.iniciarSesionGoogle("12345", "postulante"));
+        verify(repositorio, never()).buscarCredencialesPorCorreo(anyString());
+    }
+
+    @Test
+    void rechazaVincularUnaIdentidadConCorreoDistinto() {
+        var usuario = servicio.consultarUsuario(10L, "postulante", null);
+
+        assertThrows(ResponseStatusException.class, () -> servicio.vincularGoogle(usuario,
+                new IdentidadGoogle("12345", "otra@ejemplo.com", "nonce")));
+        verify(repositorio, never()).vincularGoogle(any(Long.class), anyString(), anyString());
+    }
+
+    @Test
+    void rechazaElAccesoPorContrasenaDeUnaCuentaCreadaConGoogle() {
+        when(repositorio.buscarCredencialesPorCorreo("ana@ejemplo.com"))
+                .thenReturn(Optional.of(new CredencialesUsuario(10L, "ana@ejemplo.com", null, "activo")));
+        when(codificador.verificar("Prueba123!", "hash-ficticio")).thenReturn(true);
+
+        assertThrows(AccesoNoAutorizadoException.class, () -> servicio.iniciarSesion(solicitud("postulante")));
+        verify(codificador).verificar("Prueba123!", "hash-ficticio");
+        verify(repositorio, never()).buscarPostulante(any(Long.class));
     }
 
     @Test

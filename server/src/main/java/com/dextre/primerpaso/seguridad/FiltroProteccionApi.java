@@ -27,6 +27,7 @@ class FiltroProteccionApi extends OncePerRequestFilter {
     private final LimiteSolicitudes limites;
     private final OrigenSolicitud origen;
     private final Semaphore cuposAutenticacion = new Semaphore(3);
+    private final Semaphore cuposGoogle = new Semaphore(3);
 
     FiltroProteccionApi(LimiteSolicitudes limites, OrigenSolicitud origen) {
         this.limites = limites;
@@ -72,15 +73,20 @@ class FiltroProteccionApi extends OncePerRequestFilter {
             }
             preparada = new CuerpoApi(solicitud, cuerpo);
         }
-        if (operacion == Operacion.INICIO_SESION || operacion == Operacion.REGISTRO) {
-            if (!cuposAutenticacion.tryAcquire()) {
+        Semaphore cupos = switch (operacion) {
+            case INICIO_SESION, REGISTRO -> cuposAutenticacion;
+            case INICIO_GOOGLE -> cuposGoogle;
+            case null, default -> null;
+        };
+        if (cupos != null) {
+            if (!cupos.tryAcquire()) {
                 rechazar(respuesta, 429, 2, "Hay demasiadas solicitudes en curso. Inténtalo en unos segundos.");
                 return;
             }
             try {
                 cadena.doFilter(preparada, respuesta);
             } finally {
-                cuposAutenticacion.release();
+                cupos.release();
             }
         } else {
             cadena.doFilter(preparada, respuesta);
@@ -92,10 +98,15 @@ class FiltroProteccionApi extends OncePerRequestFilter {
             return Operacion.TOKEN_CSRF;
         }
         if ("POST".equals(metodo)) {
-            if (ruta.equals("/api/sesion")) {
+            if (ruta.equals("/api/sesion") || ruta.equals("/api/sesion/google/vinculo/desafio")) {
                 return Operacion.INICIO_SESION;
             }
-            if (ruta.equals("/api/registro/postulantes") || ruta.equals("/api/registro/empresas")) {
+            if (ruta.equals("/api/sesion/google/acceso") || ruta.equals("/api/sesion/google/vinculo")
+                    || ruta.equals("/api/registro/google/verificar")) {
+                return Operacion.INICIO_GOOGLE;
+            }
+            if (ruta.equals("/api/registro/postulantes") || ruta.equals("/api/registro/empresas")
+                    || ruta.equals("/api/registro/google/postulantes") || ruta.equals("/api/registro/google/empresas")) {
                 return Operacion.REGISTRO;
             }
         }

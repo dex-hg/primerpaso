@@ -29,30 +29,76 @@ import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
 import org.springframework.transaction.interceptor.TransactionInterceptor;
+import org.springframework.web.server.ResponseStatusException;
 
+import com.dextre.primerpaso.registro.DatosRegistro.IdentidadRegistroGoogle;
 import com.dextre.primerpaso.registro.DatosRegistro.SolicitudEmpresa;
 import com.dextre.primerpaso.registro.DatosRegistro.SolicitudPostulante;
 import com.dextre.primerpaso.registro.RepositorioRegistro.MiembroEmpresa;
 import com.dextre.primerpaso.registro.RepositorioRegistro.PerfilEmpresa;
 import com.dextre.primerpaso.registro.RepositorioRegistro.PerfilPostulante;
+import com.dextre.primerpaso.sesion.DatosSesion.UsuarioSesion;
+import com.dextre.primerpaso.sesion.ServicioSesion;
 
 class ServicioRegistroTests {
 
     private RepositorioRegistro repositorio;
     private CodificadorContrasena codificador;
+    private ServicioSesion sesiones;
     private ServicioRegistro servicio;
 
     @BeforeEach
     void prepararServicio() {
         repositorio = mock(RepositorioRegistro.class);
         codificador = mock(CodificadorContrasena.class);
-        servicio = new ServicioRegistro(repositorio, codificador);
+        sesiones = mock(ServicioSesion.class);
+        servicio = new ServicioRegistro(repositorio, codificador, sesiones);
         when(codificador.codificar(anyString())).thenReturn("hash-seguro-de-prueba");
         when(repositorio.crearUsuario(anyString(), anyString())).thenReturn(10L);
         when(repositorio.resolverCarrera(anyString())).thenReturn(20L);
         when(repositorio.crearEmpresa(any())).thenReturn(30L);
         when(repositorio.resolverHabilidad(anyString())).thenReturn(40L);
         when(repositorio.resolverArea(anyString())).thenReturn(50L);
+    }
+
+    @Test
+    void registraConGoogleSinContrasenaYAbreSesionDelPerfilCreado() {
+        var identidad = new IdentidadRegistroGoogle("google-1", "ana@ejemplo.com");
+        var usuario = new UsuarioSesion(10L, "Ana", "López", identidad.correo(), "postulante", null, null, null);
+        when(repositorio.crearUsuario(identidad.correo(), null)).thenReturn(10L);
+        when(repositorio.crearVinculoGoogle(10L, identidad.identificador())).thenReturn(true);
+        when(sesiones.iniciarSesionGoogle(identidad.identificador(), "postulante")).thenReturn(usuario);
+
+        assertEquals(usuario, servicio.registrarPostulanteGoogle(solicitudGoogle(identidad.correo()), identidad));
+
+        verify(repositorio).crearUsuario(identidad.correo(), null);
+        verify(repositorio).crearPostulante(eq(10L), eq(20L), any());
+        verifyNoInteractions(codificador);
+    }
+
+    @Test
+    void rechazaUsarUnCorreoDistintoDelVerificadoPorGoogle() {
+        assertThrows(IllegalArgumentException.class, () -> servicio.registrarPostulanteGoogle(
+                solicitudGoogle("otro@ejemplo.com"), new IdentidadRegistroGoogle("google-1", "ana@ejemplo.com")));
+        verifyNoInteractions(repositorio, codificador, sesiones);
+    }
+
+    @Test
+    void revierteElAltaSiElIdentificadorGoogleYaExiste() {
+        PlatformTransactionManager administrador = mock(PlatformTransactionManager.class);
+        TransactionStatus estado = mock(TransactionStatus.class);
+        when(administrador.getTransaction(any(TransactionDefinition.class))).thenReturn(estado);
+        ServicioRegistro transaccional = servicioTransaccional(administrador);
+        var identidad = new IdentidadRegistroGoogle("google-1", "ana@ejemplo.com");
+        when(repositorio.crearUsuario(identidad.correo(), null)).thenReturn(10L);
+
+        assertThrows(ResponseStatusException.class,
+                () -> transaccional.registrarPostulanteGoogle(solicitudGoogle(identidad.correo()), identidad));
+
+        verify(administrador).rollback(estado);
+        verify(administrador, never()).commit(any());
+        verify(repositorio, never()).crearPostulante(any(Long.class), any(Long.class), any());
+        verifyNoInteractions(sesiones);
     }
 
     @Test
@@ -171,13 +217,7 @@ class ServicioRegistroTests {
         PlatformTransactionManager administrador = mock(PlatformTransactionManager.class);
         TransactionStatus estado = mock(TransactionStatus.class);
         when(administrador.getTransaction(any(TransactionDefinition.class))).thenReturn(estado);
-        ProxyFactory fabrica = new ProxyFactory(servicio);
-        fabrica.setProxyTargetClass(true);
-        TransactionInterceptor interceptor = new TransactionInterceptor();
-        interceptor.setTransactionManager(administrador);
-        interceptor.setTransactionAttributeSource(new AnnotationTransactionAttributeSource());
-        fabrica.addAdvice(interceptor);
-        ServicioRegistro servicioTransaccional = (ServicioRegistro) fabrica.getProxy();
+        ServicioRegistro servicioTransaccional = servicioTransaccional(administrador);
         doThrow(new DataIntegrityViolationException("Fallo de prueba"))
                 .when(repositorio).crearMiembroEmpresa(eq(30L), eq(10L), any());
 
@@ -187,6 +227,21 @@ class ServicioRegistroTests {
         verify(administrador).rollback(estado);
         verify(administrador, never()).commit(any());
         verify(repositorio, never()).resolverArea(anyString());
+    }
+
+    private ServicioRegistro servicioTransaccional(PlatformTransactionManager administrador) {
+        ProxyFactory fabrica = new ProxyFactory(servicio);
+        fabrica.setProxyTargetClass(true);
+        TransactionInterceptor interceptor = new TransactionInterceptor();
+        interceptor.setTransactionManager(administrador);
+        interceptor.setTransactionAttributeSource(new AnnotationTransactionAttributeSource());
+        fabrica.addAdvice(interceptor);
+        return (ServicioRegistro) fabrica.getProxy();
+    }
+
+    private SolicitudPostulante solicitudGoogle(String correo) {
+        return new SolicitudPostulante("Ana", "López", correo, null, true, "Universidad", "Sistemas",
+                "estudiante", 4, null, List.of(), List.of(), false);
     }
 
     @Test

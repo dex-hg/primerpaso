@@ -15,6 +15,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import com.dextre.primerpaso.sesion.AutenticacionGoogle;
+
 @Component
 @ConditionalOnProperty(name = "primerpaso.bd.comprobar-al-iniciar", havingValue = "true", matchIfMissing = true)
 public class ComprobacionBaseDatos implements ApplicationRunner {
@@ -23,11 +25,13 @@ public class ComprobacionBaseDatos implements ApplicationRunner {
     private final DataSource fuenteDatos;
     private final JdbcTemplate jdbc;
     private final String clave;
+    private final AutenticacionGoogle google;
 
-    public ComprobacionBaseDatos(DataSource fuenteDatos, JdbcTemplate jdbc,
+    public ComprobacionBaseDatos(DataSource fuenteDatos, JdbcTemplate jdbc, AutenticacionGoogle google,
             @Value("${spring.datasource.password}") String clave) {
         this.fuenteDatos = fuenteDatos;
         this.jdbc = jdbc;
+        this.google = google;
         this.clave = clave;
     }
 
@@ -106,6 +110,19 @@ public class ComprobacionBaseDatos implements ApplicationRunner {
                 """, Boolean.class);
         if (!Boolean.TRUE.equals(esquemaCurriculos)) {
             throw new IllegalStateException("Aplica V005 de CVs y verifica los permisos del rol de PrimerPaso.");
+        }
+        if (google.habilitada()) {
+            Boolean esquemaGoogle = jdbc.queryForObject("""
+                    SELECT to_regclass('identidades_google') IS NOT NULL
+                        AND has_table_privilege(to_regclass('identidades_google'), 'SELECT')
+                        AND has_table_privilege(to_regclass('identidades_google'), 'INSERT')
+                        AND EXISTS (SELECT FROM information_schema.columns
+                            WHERE table_schema = current_schema() AND table_name = 'users'
+                                AND column_name = 'password_hash_user' AND is_nullable = 'YES')
+                    """, Boolean.class);
+            if (!Boolean.TRUE.equals(esquemaGoogle)) {
+                throw new IllegalStateException("Aplica V006 y V007 de Google y verifica los permisos del rol de PrimerPaso.");
+            }
         }
         REGISTRO.info("Conexión con PostgreSQL y tablas del proyecto comprobadas.");
     }
