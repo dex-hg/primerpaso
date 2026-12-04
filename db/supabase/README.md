@@ -170,6 +170,6 @@ Si la conexión falla, revisa el host, el sufijo `.<REF>` del modo Session, el a
 
 ## 5. Antes de publicar Spring en internet
 
-- Sigue la [guía de Render](../../server/DESPLIEGUE-RENDER.md) para configurar HTTPS, secretos y la conexión por el puerto 5432. PrimerPaso aplica sus propios límites de acceso y registro.
+- PrimerPaso aplica sus propios límites de acceso y registro. Para publicar el contenedor, consulta los perfiles y la ruta de salud en la [sección de despliegue en Render](../../server/README.md#despliegue-en-render).
 - Revisa **Security Advisor**, mantén apagados los servicios y extensiones que no uses, y verifica la cobertura de respaldos de tu plan y una restauración de prueba. Usa acceso de administración para migraciones posteriores con `search_path` en `primerpaso`. Repite [02_verificar.sql](02_verificar.sql) tras cambiar tablas, permisos o políticas. [Lista de producción de Supabase](https://supabase.com/docs/guides/security/production-checklist) · [Respaldos](https://supabase.com/docs/guides/platform/backups).
 - Si sigues utilizando PostgreSQL en la PC para desarrollo y solo se conecta esta máquina, limítalo a loopback en la configuración del servidor y evita publicar el puerto 5432. Para el despliegue, el perfil `supabase` usa credenciales distintas de `server/.env`.

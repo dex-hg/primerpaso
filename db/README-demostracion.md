@@ -8,14 +8,14 @@ Contraseña para las seis cuentas: **`PrimerPasoDemo2026!`**.
 
 En la pantalla de inicio de sesión, seleccionar el tipo de cuenta que indica la tabla.
 
-| Tipo de cuenta | Empresa o persona | Correo | Rol o formación |
-| --- | --- | --- | --- |
-| Empresa | Andes Digital (Demo) | `empresa.andes@demo.primerpaso.test` | Administrador |
-| Empresa | Impulso Creativo (Demo) | `empresa.impulso@demo.primerpaso.test` | Administrador |
-| Empresa | Horizonte Analítica (Demo) | `empresa.horizonte@demo.primerpaso.test` | Reclutador |
-| Postulante | Ana Torres | `ana.postulante@demo.primerpaso.test` | Ingeniería de Software, estudiante de ciclo 6 |
-| Postulante | Bruno Medina | `bruno.postulante@demo.primerpaso.test` | Diseño Gráfico, egresado de 2025 |
-| Postulante | Carla Rojas | `carla.postulante@demo.primerpaso.test` | Ciencia de Datos, titulada, egreso de 2024 |
+| Tipo de cuenta | Empresa o persona           | Correo                                     | Rol o formación                               |
+| -------------- | --------------------------- | ------------------------------------------ | ---------------------------------------------- |
+| Empresa        | Andes Digital (Demo)        | `empresa.andes@demo.primerpaso.test`     | Administrador                                  |
+| Empresa        | Impulso Creativo (Demo)     | `empresa.impulso@demo.primerpaso.test`   | Administrador                                  |
+| Empresa        | Horizonte Analítica (Demo) | `empresa.horizonte@demo.primerpaso.test` | Reclutador                                     |
+| Postulante     | Ana Torres                  | `ana.postulante@demo.primerpaso.test`    | Ingeniería de Software, estudiante de ciclo 6 |
+| Postulante     | Bruno Medina                | `bruno.postulante@demo.primerpaso.test`  | Diseño Gráfico, egresado de 2025             |
+| Postulante     | Carla Rojas                 | `carla.postulante@demo.primerpaso.test`  | Ciencia de Datos, titulada, egreso de 2024     |
 
 Los nombres de empresas llevan `(Demo)` y los títulos de vacantes comienzan con `[Demo]`. Los correos terminan en `.test` y las identificaciones fiscales son ejemplos sin validez real. No hay CV adjuntos ni mensajes de correo enviados. La contraseña conocida se almacena con el mismo PBKDF2-HMAC-SHA-256 de la aplicación, con 600 000 iteraciones y una sal distinta por cuenta.
 
@@ -52,5 +52,3 @@ La carga usa una sola transacción y un bloqueo para evitar ejecuciones simultá
 ## Verificación realizada
 
 La carga se ejecutó en PostgreSQL local y se repitió para comprobar que no modificaba ninguna fila. Las huellas de los registros anteriores de las 15 tablas se conservaron y el esquema permaneció igual. Se verificaron por HTTP los seis inicios de sesión, sus paneles, perfiles y cinco postulaciones por cuenta; también las seis vacantes de cada empresa, sus estados y el rechazo de acceso a paneles de otro tipo de cuenta. Las sesiones usadas para verificar se cerraron sin editar los datos de demostración.
-
-Commit sugerido: `feat(demo): agregar cuentas y escenarios de demostracion`. Incluir únicamente `db/datos_demostracion.sql`, `db/README-demostracion.md` y `server/README.md`.
